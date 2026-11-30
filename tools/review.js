@@ -2,13 +2,17 @@
 /*
  * Focus Mode+ Pitch · deterministic review walkthrough.
  *
- *   node pitch/tools/review.js            # full review into pitch/review/
- *   node pitch/tools/review.js --quick    # checks only, no screenshots
+ *   node tools/review.js            # full review into review/
+ *   node tools/review.js --quick    # checks only, no screenshots
+ *
+ * Live-presentation reliability (clicker matrix, back navigation, recovery, stress) is covered by
+ * tools/live-test.js; frame pacing by tools/perf.js.
  *
  * Needs only Node and Playwright with Chromium (preinstalled in the development container; locally:
  * any Playwright install). Serves pitch/ on its own origin (no PWA service worker), captures the
  * opening, strongest and ending state of every scene at 1920 x 1080, the ending states at
- * 1366 x 768 and with reduced motion, recording and rehearsal samples, then builds a contact sheet.
+ * 1366 x 768 and with reduced motion, recording, rehearsal, clicker-diagnostic and mobile samples,
+ * every PDF-mode page, then builds a contact sheet.
  *
  * Automated checks: console errors, failed or non-local requests, raw [PLACEHOLDER] tokens on stage,
  * visible text inside the camera-safe area, visible text outside the stage, JS loops left running
@@ -16,41 +20,28 @@
  */
 'use strict';
 
-const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { serve: serveRoot, ROOT } = require('./serve');
 
-const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'review');
 const PORT = 4300 + Math.floor(Math.random() * 400);
 const QUICK = process.argv.includes('--quick');
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json' };
 
-function serve() {
-  return new Promise(resolve => {
-    const server = http.createServer((req, res) => {
-      const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html';
-      const file = path.join(ROOT, rel);
-      if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
-      res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
-      fs.createReadStream(file).pipe(res);
-    });
-    server.listen(PORT, '127.0.0.1', () => resolve(server));
-  });
-}
+async function serve() { return (await serveRoot(PORT)).server; }
 
 // [scene, id, label, setup]; setup: { beat } settled, or { from, wait } = press Space from beat `from`.
 const PLAN = [
   [1, 'opening', 'Hook · Plan', { from: -1, wait: 1900 }],
   [1, 'strongest', 'Hook · Plan zerfällt', { from: 0, wait: 2300 }],
   [1, 'ending', 'Hook · Ein Plan ist noch kein Fortschritt', { beat: 2 }],
-  [2, 'opening', 'Problem · 44 %', { from: -1, wait: 900 }],
-  [2, 'strongest', 'Problem · Ablenkung', { beat: 0 }],
-  [2, 'ending', 'Problem · Getrennte Werkzeuge', { beat: 1 }],
-  [3, 'opening', 'Warum jetzt · KI-Nutzung', { beat: 0 }],
-  [3, 'strongest', 'These · Verbindung entsteht', { from: 0, wait: 1700 }],
-  [3, 'ending', 'These · Focus Mode+ verbindet', { beat: 2 }],
+  [2, 'opening', 'Problem · ein Druck: 44 % erscheint', { from: -1, wait: 900 }],
+  [2, 'strongest', 'Problem · Werkzeuge kommen dazu', { from: -1, wait: 1900 }],
+  [2, 'ending', 'Problem · komplett nach einem Druck', { beat: 0 }],
+  [3, 'opening', 'Warum jetzt · Druck 1: KI-Nutzung', { beat: 0 }],
+  [3, 'strongest', 'These · Druck 2: Orbit und Satz entstehen', { from: 0, wait: 1300 }],
+  [3, 'ending', 'These · Focus Mode+ verbindet', { beat: 1 }],
   [4, 'opening', 'Demo · Ziel, Deadline, Material', { from: -1, wait: 1200 }],
   [4, 'generate', 'Demo · Mission entsteht', { from: 0, wait: 1500 }],
   [4, 'route', 'Demo · Mission-Route', { beat: 2 }],
@@ -65,16 +56,17 @@ const PLAN = [
   [6, 'opening', 'Markt · 2,9 Mio.', { beat: 0 }],
   [6, 'strongest', 'Markt · Vergleich', { beat: 1 }],
   [6, 'ending', 'Modell · Free und Pro', { beat: 2 }],
-  [7, 'opening', 'Pilot · Portal', { from: -1, wait: 1500 }],
-  [7, 'strongest', 'Pilot · Messroute', { beat: 1 }],
-  [7, 'ending', 'Pilot · Die ersten echten Nutzer', { beat: 2 }]
+  [7, 'opening', 'Finaler Aufruf · Core entsteht', { from: -1, wait: 1100 }],
+  [7, 'strongest', 'Finaler Aufruf · Satz erscheint', { from: -1, wait: 2000 }],
+  [7, 'ending', 'Finaler Aufruf · Die ersten echten Nutzer', { beat: 0 }]
 ];
 
 const problems = [];
 const note = (kind, msg) => problems.push(kind + ': ' + msg);
 
 async function open(browser, opts) {
-  const context = await browser.newContext({ viewport: { width: opts.w || 1920, height: opts.h || 1080 }, deviceScaleFactor: 1, reducedMotion: opts.reduced ? 'reduce' : 'no-preference' });
+  const context = await browser.newContext(Object.assign({ viewport: { width: opts.w || 1920, height: opts.h || 1080 }, deviceScaleFactor: 1, reducedMotion: opts.reduced ? 'reduce' : 'no-preference' },
+    opts.mobile ? { deviceScaleFactor: 3, isMobile: true, hasTouch: true } : {}));
   const page = await context.newPage();
   page.on('console', m => { if (m.type() === 'error') note('console', m.text()); });
   page.on('pageerror', e => note('pageerror', e.message));
@@ -92,7 +84,7 @@ async function goto(page, query) {
 
 async function stageState(page, scene, setup, mode) {
   const m = mode ? 'mode=' + mode + '&' : '';
-  if (setup.beat != null) { await goto(page, '?' + m + 'scene=' + scene + '&beat=' + setup.beat); await page.waitForTimeout(700); return; }
+  if (setup.beat != null) { await goto(page, '?' + m + 'scene=' + scene + '&beat=' + setup.beat); await page.waitForTimeout(1100); return; }
   if (setup.from === -1) {
     await goto(page, '?' + m + 'scene=' + scene + '&beat=0');
     await page.keyboard.press('r');
@@ -154,11 +146,12 @@ async function shot(page, dir, name) {
   return file;
 }
 
-async function contactSheet(browser, entries) {
-  const cells = entries.map(e => '<figure><img src="' + path.relative(OUT, e.file).split(path.sep).join('/') + '"><figcaption><b>' + e.scene + ' · ' + e.id + '</b> ' + e.label + '</figcaption></figure>').join('');
-  const html = '<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;padding:28px;background:#1D1A17;font:600 15px Inter,Arial,sans-serif;color:#F6F1E7}h1{margin:0 0 18px;font-size:24px}' +
+async function contactSheet(browser, entries, extras) {
+  const cell = e => '<figure><img src="' + path.relative(OUT, e.file).split(path.sep).join('/') + '"><figcaption><b>' + e.scene + ' · ' + e.id + '</b> ' + e.label + '</figcaption></figure>';
+  const html = '<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;padding:28px;background:#1D1A17;font:600 15px Inter,Arial,sans-serif;color:#F6F1E7}h1{margin:0 0 18px;font-size:24px}h2{margin:28px 0 12px;font-size:19px;color:#C4B5FD}' +
     '.g{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}figure{margin:0}img{display:block;width:100%;border-radius:8px}figcaption{margin-top:6px;color:#CFC3E6}b{color:#fff}</style>' +
-    '<h1>Focus Mode+ · Pitch review · 1920 × 1080 · ' + new Date().toISOString().slice(0, 10) + '</h1><div class="g">' + cells + '</div>';
+    '<h1>Focus Mode+ · Pitch review · 1920 × 1080 · 21 Beats · ' + new Date().toISOString().slice(0, 10) + '</h1><div class="g">' + entries.map(cell).join('') + '</div>' +
+    '<h2>Modi · 1366 × 768 · reduzierte Bewegung · mobil · PDF</h2><div class="g">' + extras.map(cell).join('') + '</div>';
   const file = path.join(OUT, 'contact-sheet.html');
   fs.writeFileSync(file, html);
   const ctx = await browser.newContext({ viewport: { width: 2400, height: 1200 }, deviceScaleFactor: 1 });
@@ -185,6 +178,7 @@ async function contactSheet(browser, entries) {
       }
       await context.close();
     }
+    const extras = [];
     // 1366 x 768 and 1440 x 900 / 1600 x 900 · settled ending states.
     for (const vp of [[1366, 768], [1440, 900], [1600, 900]]) {
       const { context, page } = await open(browser, { w: vp[0], h: vp[1] });
@@ -192,7 +186,10 @@ async function contactSheet(browser, entries) {
         if (setup.beat == null) continue;
         await stageState(page, scene, setup, 'recording');
         await audit(page, vp.join('x') + ' ' + scene + '/' + id);
-        if (vp[0] === 1366) await shot(page, path.join(OUT, '1366x768'), 'scene-' + scene + '-' + id);
+        if (vp[0] === 1366) {
+          const f = await shot(page, path.join(OUT, '1366x768'), 'scene-' + scene + '-' + id);
+          if (f && (scene === 2 || scene === 3 || scene === 7) && id === 'ending') extras.push({ scene, id: '1366', label: '1366 × 768', file: f });
+        }
       }
       const hs = await page.evaluate(() => [document.documentElement.scrollWidth > innerWidth, document.documentElement.scrollHeight > innerHeight]);
       if (hs[0] || hs[1]) note('page scroll', vp.join('x') + ' ' + JSON.stringify(hs));
@@ -208,7 +205,8 @@ async function contactSheet(browser, entries) {
         for (let b = 1; b < beats; b++) { await page.waitForTimeout(1300); await page.keyboard.press('Space'); }
         await page.waitForTimeout(1400);
         await audit(page, 'reduced ' + scene);
-        await shot(page, path.join(OUT, 'reduced-motion'), 'scene-' + scene + '-ending');
+        const f = await shot(page, path.join(OUT, 'reduced-motion'), 'scene-' + scene + '-ending');
+        if (f && (scene === 3 || scene === 7)) extras.push({ scene, id: 'reduced', label: 'reduzierte Bewegung', file: f });
       }
       await context.close();
     }
@@ -218,7 +216,14 @@ async function contactSheet(browser, entries) {
       await goto(page, '?mode=rehearsal&scene=4&beat=5');
       await page.keyboard.press('n');
       await page.waitForTimeout(600);
-      await shot(page, path.join(OUT, 'modes'), 'rehearsal-overlay-notes');
+      let f = await shot(page, path.join(OUT, 'modes'), 'rehearsal-overlay-notes');
+      if (f) extras.push({ scene: 'Probe', id: 'notes', label: 'Presenter + Notizen', file: f });
+      await goto(page, '?mode=rehearsal&clickerTest=1&scene=3&beat=0');
+      for (const k of ['PageDown', 'PageUp', 'b', 'PageDown']) { await page.keyboard.press(k); await page.waitForTimeout(320); }
+      await page.keyboard.press('h');
+      await page.waitForTimeout(1200);
+      f = await shot(page, path.join(OUT, 'modes'), 'rehearsal-clicker-test-help');
+      if (f) extras.push({ scene: 'Probe', id: 'clicker', label: 'Pulttest + Steuerung', file: f });
       await goto(page, '?mode=recording&scene=4&beat=5');
       for (const k of ['t', 'n', 'h', 'e']) await page.keyboard.press(k);
       await page.waitForTimeout(400);
@@ -234,10 +239,41 @@ async function contactSheet(browser, entries) {
       await shot(page, path.join(OUT, 'modes'), 'mobile-preview-390x844');
       await context.close();
     }
+    // Mobile review: a phone at DPR 3 with touch, Mobile Safe tier.
+    {
+      const { context, page } = await open(browser, { w: 844, h: 390, mobile: true });
+      for (const [sc, b] of [[3, 1], [7, 0]]) {
+        await goto(page, '?scene=' + sc + '&beat=' + b);
+        await page.waitForTimeout(1600);
+        await audit(page, 'mobile ' + sc);
+        const f = await shot(page, path.join(OUT, 'modes'), 'mobile-844x390-scene-' + sc);
+        if (f) extras.push({ scene: sc, id: 'mobile', label: '844 × 390 @3x · Mobile Safe', file: f });
+      }
+      await context.close();
+    }
+    // PDF mode: one page per scene (element screenshots at 1920 x 1080).
+    {
+      const { context, page } = await open(browser, {});
+      await goto(page, '?mode=pdf');
+      await page.waitForFunction(() => document.documentElement.classList.contains('pdf-ready'));
+      await page.evaluate(() => { document.documentElement.style.setProperty('--pdf-scale', '1'); });
+      await page.waitForTimeout(800);
+      const ids = await page.evaluate(() => Array.from(document.querySelectorAll('.scene')).map(s => s.id));
+      for (let i = 0; i < ids.length; i++) {
+        if (QUICK) break;
+        const dir = path.join(OUT, 'pdf');
+        fs.mkdirSync(dir, { recursive: true });
+        const file = path.join(dir, 'page-' + (i + 1) + '.jpg');
+        await page.locator('#' + ids[i]).screenshot({ path: file, type: 'jpeg', quality: 80 });
+        extras.push({ scene: i + 1, id: 'pdf', label: 'PDF-Seite ' + (i + 1), file });
+      }
+      await context.close();
+    }
     // Loops, pause and restart determinism.
     {
       const { context, page } = await open(browser, {});
-      await goto(page, '?scene=4&beat=6');
+      // Leave the demo forward from its last beat (one beat = one press), then wait for the crossfade.
+      await goto(page, '?scene=4&beat=7');
       await page.waitForTimeout(400);
       await page.keyboard.press('ArrowRight');
       await page.waitForTimeout(1400);
@@ -281,7 +317,7 @@ async function contactSheet(browser, entries) {
       await page.waitForTimeout(800);
       await context.close();
     }
-    if (!QUICK) await contactSheet(browser, entries);
+    if (!QUICK) await contactSheet(browser, entries, extras);
   } finally {
     await browser.close();
     server.close();

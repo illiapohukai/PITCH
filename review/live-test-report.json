@@ -1,0 +1,1465 @@
+{
+  "date": "2026-11-30T09:31:16.554Z",
+  "chromium": "158.0.8127.36",
+  "sections": {
+    "forward": {
+      "Space": {
+        "ok": true,
+        "end": "7.close"
+      },
+      "Enter": {
+        "ok": true,
+        "end": "7.close"
+      },
+      "ArrowRight": {
+        "ok": true,
+        "end": "7.close"
+      },
+      "ArrowDown": {
+        "ok": true,
+        "end": "7.close"
+      },
+      "PageDown": {
+        "ok": true,
+        "end": "7.close"
+      },
+      "MediaTrackNext": {
+        "ok": true,
+        "end": "7.close"
+      }
+    },
+    "backward": {
+      "ArrowLeft": {
+        "ok": true,
+        "firstDiff": null
+      },
+      "ArrowUp": {
+        "ok": true,
+        "firstDiff": null
+      },
+      "PageUp": {
+        "ok": true,
+        "firstDiff": null
+      },
+      "Backspace": {
+        "ok": true,
+        "firstDiff": null
+      },
+      "Shift+Space": {
+        "ok": true,
+        "firstDiff": null
+      },
+      "MediaTrackPrevious": {
+        "ok": true,
+        "firstDiff": null
+      }
+    },
+    "fullscreen": {
+      "supported": true,
+      "entered": 10
+    },
+    "stress": {
+      "reference": "3.thesis",
+      "target": 6,
+      "trend": [
+        {
+          "step": "baseline",
+          "nodes": 1229,
+          "animations": 4,
+          "jobs": 1,
+          "raf": 1,
+          "canvases": 5,
+          "canvasMB": 1.7,
+          "mounted": [
+            "thesis"
+          ],
+          "heapMB": 2.58,
+          "domNodes": 1689,
+          "listeners": 32,
+          "documents": 2
+        },
+        {
+          "step": "100 forward/back",
+          "nodes": 1229,
+          "animations": 4,
+          "jobs": 2,
+          "raf": 1,
+          "canvases": 5,
+          "canvasMB": 15.8,
+          "mounted": [
+            "market",
+            "pilot"
+          ],
+          "heapMB": 2.75,
+          "domNodes": 1688,
+          "listeners": 32,
+          "documents": 2
+        },
+        {
+          "step": "20 full runs",
+          "nodes": 1229,
+          "animations": 23,
+          "jobs": 7,
+          "raf": 1,
+          "canvases": 5,
+          "canvasMB": 31.6,
+          "mounted": [
+            "demo",
+            "progress",
+            "market",
+            "pilot"
+          ],
+          "heapMB": 2.8,
+          "domNodes": 1699,
+          "listeners": 32,
+          "documents": 2
+        },
+        {
+          "step": "20 launch/result cycles",
+          "nodes": 1229,
+          "animations": 12,
+          "jobs": 10,
+          "raf": 1,
+          "canvases": 5,
+          "canvasMB": 15.8,
+          "mounted": [
+            "demo"
+          ],
+          "heapMB": 2.86,
+          "domNodes": 1695,
+          "listeners": 32,
+          "documents": 2
+        },
+        {
+          "step": "back at 3.thesis",
+          "nodes": 1229,
+          "animations": 4,
+          "jobs": 1,
+          "raf": 1,
+          "canvases": 5,
+          "canvasMB": 1,
+          "mounted": [
+            "thesis"
+          ],
+          "heapMB": 2.81,
+          "domNodes": 1689,
+          "listeners": 32,
+          "documents": 2
+        }
+      ]
+    },
+    "lifecycle": {
+      "lifecycle": {
+        "hook": {
+          "enters": 21,
+          "exits": 21
+        },
+        "problem": {
+          "enters": 21,
+          "exits": 21
+        },
+        "thesis": {
+          "enters": 23,
+          "exits": 22
+        },
+        "demo": {
+          "enters": 24,
+          "exits": 24
+        },
+        "progress": {
+          "enters": 22,
+          "exits": 22
+        },
+        "market": {
+          "enters": 31,
+          "exits": 31
+        },
+        "pilot": {
+          "enters": 31,
+          "exits": 31
+        }
+      },
+      "cores": {
+        "thesis": [
+          {
+            "bytes": 1520200,
+            "canvas": [
+              520,
+              520
+            ],
+            "backdrop": null,
+            "dpr": 1,
+            "released": false,
+            "stats": {
+              "layouts": 23,
+              "bakes": 1,
+              "hazes": 0,
+              "backdrops": 0,
+              "skipped": 0,
+              "releases": 22,
+              "prewarms": 1
+            },
+            "fx": {
+              "core": 1,
+              "g": 1,
+              "detail": 0.85,
+              "seed": 0.35,
+              "orbit": 0,
+              "dust": 0,
+              "inflow": 0,
+              "bloom": 1,
+              "tempo": 1,
+              "stars": 0,
+              "alpha": 1,
+              "shiftX": 0,
+              "shiftY": 0,
+              "shiftS": 1
+            }
+          }
+        ],
+        "demo": [
+          {
+            "bytes": 4501128,
+            "canvas": [
+              0,
+              0
+            ],
+            "backdrop": [
+              0,
+              0
+            ],
+            "dpr": 1,
+            "released": true,
+            "stats": {
+              "layouts": 24,
+              "bakes": 1,
+              "hazes": 1,
+              "backdrops": 24,
+              "skipped": 0,
+              "releases": 24,
+              "prewarms": 1
+            },
+            "fx": {
+              "core": 0,
+              "g": 0,
+              "detail": 0,
+              "seed": 0,
+              "orbit": 0,
+              "dust": 0,
+              "inflow": 0,
+              "bloom": 1,
+              "tempo": 1,
+              "stars": 0,
+              "alpha": 1,
+              "shiftX": 0,
+              "shiftY": 0,
+              "shiftS": 1
+            }
+          }
+        ],
+        "pilot": [
+          {
+            "bytes": 4720768,
+            "canvas": [
+              0,
+              0
+            ],
+            "backdrop": [
+              0,
+              0
+            ],
+            "dpr": 1,
+            "released": true,
+            "stats": {
+              "layouts": 31,
+              "bakes": 1,
+              "hazes": 1,
+              "backdrops": 31,
+              "skipped": 0,
+              "releases": 31,
+              "prewarms": 1
+            },
+            "fx": {
+              "core": 0,
+              "g": 0,
+              "detail": 0,
+              "seed": 0,
+              "orbit": 0,
+              "dust": 0,
+              "inflow": 0,
+              "bloom": 1,
+              "tempo": 0.8,
+              "stars": 0,
+              "alpha": 1,
+              "shiftX": 0,
+              "shiftY": 0,
+              "shiftS": 1
+            }
+          }
+        ]
+      }
+    },
+    "devices": {
+      "phone portrait 390x844@3 touch": {
+        "tier": "mobile",
+        "stageScale": 0.203,
+        "demoCanvas": [
+          1440,
+          810
+        ],
+        "demoDpr": 0.75,
+        "peakCanvasMB": 9.8,
+        "peakAt": "4.create"
+      },
+      "phone landscape 844x390@3 touch": {
+        "tier": "mobile",
+        "stageScale": 0.361,
+        "demoCanvas": [
+          1920,
+          1080
+        ],
+        "demoDpr": 1,
+        "peakCanvasMB": 17.8,
+        "peakAt": "4.create"
+      },
+      "MacBook-like 1512x982@2": {
+        "tier": "high",
+        "stageScale": 0.788,
+        "demoCanvas": [
+          3360,
+          1890
+        ],
+        "demoDpr": 1.75,
+        "peakCanvasMB": 52,
+        "peakAt": "4.create"
+      },
+      "desktop 1920x1080@3 (DPR 3 simulation)": {
+        "tier": "high",
+        "stageScale": 1,
+        "demoCanvas": [
+          3840,
+          2160
+        ],
+        "demoDpr": 2,
+        "peakCanvasMB": 67.8,
+        "peakAt": "4.create"
+      }
+    },
+    "pdf": {
+      "pages": 7,
+      "mediaBox": [
+        1440,
+        810
+      ]
+    }
+  },
+  "beats": {
+    "total": 21,
+    "states": [
+      "1.standby",
+      "1.plan",
+      "1.drift",
+      "1.reveal",
+      "2.stat",
+      "3.stat",
+      "3.thesis",
+      "4.create",
+      "4.generate",
+      "4.route",
+      "4.next",
+      "4.protect",
+      "4.launch",
+      "4.active",
+      "4.result",
+      "5.route",
+      "5.built",
+      "5.prove",
+      "6.segment",
+      "6.compare",
+      "6.model",
+      "7.close"
+    ]
+  },
+  "requestedFiles": [
+    "assets/fonts/inter/inter-latin-wght-normal.woff2",
+    "assets/operator/mission-operator-success.png",
+    "assets/operator/mission-operator-work.png",
+    "assets/operator/orbit-standing.png",
+    "components/dom.js",
+    "components/focus-core.js",
+    "components/icons.js",
+    "components/operator.js",
+    "components/product.js",
+    "data/pitch-content.js",
+    "data/sources.js",
+    "data/speaker-notes.js",
+    "engine/input.js",
+    "engine/modes.js",
+    "engine/presentation-controller.js",
+    "engine/quality.js",
+    "engine/recovery.js",
+    "engine/rehearsal.js",
+    "engine/timeline.js",
+    "index.html",
+    "pitch.js",
+    "scenes/scene-01-hook.js",
+    "scenes/scene-02-problem.js",
+    "scenes/scene-03-thesis.js",
+    "scenes/scene-04-demo.js",
+    "scenes/scene-05-progress.js",
+    "scenes/scene-06-market.js",
+    "scenes/scene-07-pilot.js",
+    "styles/components.css",
+    "styles/engine.css",
+    "styles/scenes.css",
+    "styles/tokens.css"
+  ],
+  "summary": {
+    "checks": 135,
+    "passed": 135,
+    "failed": 0
+  },
+  "results": [
+    {
+      "name": "scene 2 has exactly one beat",
+      "ok": true,
+      "detail": [
+        "2.stat"
+      ]
+    },
+    {
+      "name": "scene 3 has exactly two beats",
+      "ok": true,
+      "detail": [
+        "3.stat",
+        "3.thesis"
+      ]
+    },
+    {
+      "name": "scene 7 has exactly one beat",
+      "ok": true,
+      "detail": [
+        "7.close"
+      ]
+    },
+    {
+      "name": "deep links reach every state",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "forward Space: every beat once, in order",
+      "ok": true,
+      "detail": "1.standby 1.plan 1.drift 1.reveal 2.stat 3.stat 3.thesis 4.create 4.generate 4.route 4.next 4.protect 4.launch 4.active 4.result 5.route 5.built 5.prove 6.segment 6.compare 6.model 7.close"
+    },
+    {
+      "name": "forward Space: stays on the final CTA after the end",
+      "ok": true,
+      "detail": [
+        "7.close",
+        "7.close",
+        "7.close"
+      ]
+    },
+    {
+      "name": "forward Space: no scroll, no history navigation",
+      "ok": true,
+      "detail": {
+        "x": 0,
+        "y": 0,
+        "top": 0,
+        "h": 25,
+        "href": "http://127.0.0.1:4762/index.html?mode=live"
+      }
+    },
+    {
+      "name": "forward Enter: every beat once, in order",
+      "ok": true,
+      "detail": "1.standby 1.plan 1.drift 1.reveal 2.stat 3.stat 3.thesis 4.create 4.generate 4.route 4.next 4.protect 4.launch 4.active 4.result 5.route 5.built 5.prove 6.segment 6.compare 6.model 7.close"
+    },
+    {
+      "name": "forward Enter: stays on the final CTA after the end",
+      "ok": true,
+      "detail": [
+        "7.close",
+        "7.close",
+        "7.close"
+      ]
+    },
+    {
+      "name": "forward Enter: no scroll, no history navigation",
+      "ok": true,
+      "detail": {
+        "x": 0,
+        "y": 0,
+        "top": 0,
+        "h": 26,
+        "href": "http://127.0.0.1:4762/index.html?mode=live"
+      }
+    },
+    {
+      "name": "forward ArrowRight: every beat once, in order",
+      "ok": true,
+      "detail": "1.standby 1.plan 1.drift 1.reveal 2.stat 3.stat 3.thesis 4.create 4.generate 4.route 4.next 4.protect 4.launch 4.active 4.result 5.route 5.built 5.prove 6.segment 6.compare 6.model 7.close"
+    },
+    {
+      "name": "forward ArrowRight: stays on the final CTA after the end",
+      "ok": true,
+      "detail": [
+        "7.close",
+        "7.close",
+        "7.close"
+      ]
+    },
+    {
+      "name": "forward ArrowRight: no scroll, no history navigation",
+      "ok": true,
+      "detail": {
+        "x": 0,
+        "y": 0,
+        "top": 0,
+        "h": 27,
+        "href": "http://127.0.0.1:4762/index.html?mode=live"
+      }
+    },
+    {
+      "name": "forward ArrowDown: every beat once, in order",
+      "ok": true,
+      "detail": "1.standby 1.plan 1.drift 1.reveal 2.stat 3.stat 3.thesis 4.create 4.generate 4.route 4.next 4.protect 4.launch 4.active 4.result 5.route 5.built 5.prove 6.segment 6.compare 6.model 7.close"
+    },
+    {
+      "name": "forward ArrowDown: stays on the final CTA after the end",
+      "ok": true,
+      "detail": [
+        "7.close",
+        "7.close",
+        "7.close"
+      ]
+    },
+    {
+      "name": "forward ArrowDown: no scroll, no history navigation",
+      "ok": true,
+      "detail": {
+        "x": 0,
+        "y": 0,
+        "top": 0,
+        "h": 28,
+        "href": "http://127.0.0.1:4762/index.html?mode=live"
+      }
+    },
+    {
+      "name": "forward PageDown: every beat once, in order",
+      "ok": true,
+      "detail": "1.standby 1.plan 1.drift 1.reveal 2.stat 3.stat 3.thesis 4.create 4.generate 4.route 4.next 4.protect 4.launch 4.active 4.result 5.route 5.built 5.prove 6.segment 6.compare 6.model 7.close"
+    },
+    {
+      "name": "forward PageDown: stays on the final CTA after the end",
+      "ok": true,
+      "detail": [
+        "7.close",
+        "7.close",
+        "7.close"
+      ]
+    },
+    {
+      "name": "forward PageDown: no scroll, no history navigation",
+      "ok": true,
+      "detail": {
+        "x": 0,
+        "y": 0,
+        "top": 0,
+        "h": 29,
+        "href": "http://127.0.0.1:4762/index.html?mode=live"
+      }
+    },
+    {
+      "name": "forward MediaTrackNext: every beat once, in order",
+      "ok": true,
+      "detail": "1.standby 1.plan 1.drift 1.reveal 2.stat 3.stat 3.thesis 4.create 4.generate 4.route 4.next 4.protect 4.launch 4.active 4.result 5.route 5.built 5.prove 6.segment 6.compare 6.model 7.close"
+    },
+    {
+      "name": "forward MediaTrackNext: stays on the final CTA after the end",
+      "ok": true,
+      "detail": [
+        "7.close",
+        "7.close",
+        "7.close"
+      ]
+    },
+    {
+      "name": "forward MediaTrackNext: no scroll, no history navigation",
+      "ok": true,
+      "detail": {
+        "x": 0,
+        "y": 0,
+        "top": 0,
+        "h": 30,
+        "href": "http://127.0.0.1:4762/index.html?mode=live"
+      }
+    },
+    {
+      "name": "back ArrowLeft: every beat once, in reverse",
+      "ok": true,
+      "detail": "7.close 6.model 6.compare 6.segment 5.prove 5.built 5.route 4.result 4.active 4.launch 4.protect 4.next 4.route 4.generate 4.create 3.thesis 3.stat 2.stat 1.reveal 1.drift 1.plan 1.standby 1.standby"
+    },
+    {
+      "name": "back ArrowLeft: stays at standby before the start",
+      "ok": true,
+      "detail": "1.standby"
+    },
+    {
+      "name": "back ArrowLeft: reconstructed states equal deep links",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "back ArrowLeft: no history navigation or scroll",
+      "ok": true,
+      "detail": {
+        "y": 0,
+        "h": 31
+      }
+    },
+    {
+      "name": "back ArrowUp: every beat once, in reverse",
+      "ok": true,
+      "detail": "7.close 6.model 6.compare 6.segment 5.prove 5.built 5.route 4.result 4.active 4.launch 4.protect 4.next 4.route 4.generate 4.create 3.thesis 3.stat 2.stat 1.reveal 1.drift 1.plan 1.standby 1.standby"
+    },
+    {
+      "name": "back ArrowUp: stays at standby before the start",
+      "ok": true,
+      "detail": "1.standby"
+    },
+    {
+      "name": "back ArrowUp: reconstructed states equal deep links",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "back ArrowUp: no history navigation or scroll",
+      "ok": true,
+      "detail": {
+        "y": 0,
+        "h": 31
+      }
+    },
+    {
+      "name": "back PageUp: every beat once, in reverse",
+      "ok": true,
+      "detail": "7.close 6.model 6.compare 6.segment 5.prove 5.built 5.route 4.result 4.active 4.launch 4.protect 4.next 4.route 4.generate 4.create 3.thesis 3.stat 2.stat 1.reveal 1.drift 1.plan 1.standby 1.standby"
+    },
+    {
+      "name": "back PageUp: stays at standby before the start",
+      "ok": true,
+      "detail": "1.standby"
+    },
+    {
+      "name": "back PageUp: reconstructed states equal deep links",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "back PageUp: no history navigation or scroll",
+      "ok": true,
+      "detail": {
+        "y": 0,
+        "h": 31
+      }
+    },
+    {
+      "name": "back Backspace: every beat once, in reverse",
+      "ok": true,
+      "detail": "7.close 6.model 6.compare 6.segment 5.prove 5.built 5.route 4.result 4.active 4.launch 4.protect 4.next 4.route 4.generate 4.create 3.thesis 3.stat 2.stat 1.reveal 1.drift 1.plan 1.standby 1.standby"
+    },
+    {
+      "name": "back Backspace: stays at standby before the start",
+      "ok": true,
+      "detail": "1.standby"
+    },
+    {
+      "name": "back Backspace: reconstructed states equal deep links",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "back Backspace: no history navigation or scroll",
+      "ok": true,
+      "detail": {
+        "y": 0,
+        "h": 31
+      }
+    },
+    {
+      "name": "back Shift+Space: every beat once, in reverse",
+      "ok": true,
+      "detail": "7.close 6.model 6.compare 6.segment 5.prove 5.built 5.route 4.result 4.active 4.launch 4.protect 4.next 4.route 4.generate 4.create 3.thesis 3.stat 2.stat 1.reveal 1.drift 1.plan 1.standby 1.standby"
+    },
+    {
+      "name": "back Shift+Space: stays at standby before the start",
+      "ok": true,
+      "detail": "1.standby"
+    },
+    {
+      "name": "back Shift+Space: reconstructed states equal deep links",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "back Shift+Space: no history navigation or scroll",
+      "ok": true,
+      "detail": {
+        "y": 0,
+        "h": 31
+      }
+    },
+    {
+      "name": "back MediaTrackPrevious: every beat once, in reverse",
+      "ok": true,
+      "detail": "7.close 6.model 6.compare 6.segment 5.prove 5.built 5.route 4.result 4.active 4.launch 4.protect 4.next 4.route 4.generate 4.create 3.thesis 3.stat 2.stat 1.reveal 1.drift 1.plan 1.standby 1.standby"
+    },
+    {
+      "name": "back MediaTrackPrevious: stays at standby before the start",
+      "ok": true,
+      "detail": "1.standby"
+    },
+    {
+      "name": "back MediaTrackPrevious: reconstructed states equal deep links",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "back MediaTrackPrevious: no history navigation or scroll",
+      "ok": true,
+      "detail": {
+        "y": 0,
+        "h": 31
+      }
+    },
+    {
+      "name": "animated beats settle exactly into their deep-link state",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "back then forward again recreates every state (60 operations)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "mixed Space/→/PageDown/Enter/↓ equals a forward-only run",
+      "ok": true,
+      "detail": "1.standby 1.plan 1.drift 1.reveal 2.stat 3.stat 3.thesis 4.create 4.generate 4.route 4.next 4.protect 4.launch 4.active 4.result 5.route 5.built 5.prove 6.segment 6.compare 6.model 7.close"
+    },
+    {
+      "name": "two keydowns 40 ms apart advance one beat",
+      "ok": true,
+      "detail": [
+        1,
+        2
+      ]
+    },
+    {
+      "name": "auto-repeat keydown never navigates",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "holding a key (auto-repeat) advances exactly one beat",
+      "ok": true,
+      "detail": [
+        2,
+        3
+      ]
+    },
+    {
+      "name": "second keydown without keyup (< 500 ms) counts as held",
+      "ok": true,
+      "detail": [
+        3,
+        4
+      ]
+    },
+    {
+      "name": "touch tap plus a key 80 ms later advance one beat",
+      "ok": true,
+      "detail": [
+        4,
+        5
+      ]
+    },
+    {
+      "name": "mouse click does not navigate without ?click=1",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "touch tap on the left 40 % goes one beat back",
+      "ok": true,
+      "detail": [
+        5,
+        3
+      ]
+    },
+    {
+      "name": "rapid input (30 presses in 1.2 s) is debounced, not lost or doubled",
+      "ok": true,
+      "detail": 6
+    },
+    {
+      "name": "rapid input leaves a deterministic state",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "utility, blackout, Tab, F5 and history keys never navigate",
+      "ok": true,
+      "detail": [
+        9,
+        9,
+        {
+          "marker": true,
+          "h": 35,
+          "paused": false,
+          "overlays": 0
+        }
+      ]
+    },
+    {
+      "name": "live mode builds no overlay at all",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "?click=1: each primary click advances one beat",
+      "ok": true,
+      "detail": "1.drift"
+    },
+    {
+      "name": "?click=1: right click goes one beat back",
+      "ok": true,
+      "detail": "1.plan"
+    },
+    {
+      "name": "?click=1: key plus click within the debounce count once",
+      "ok": true,
+      "detail": "1.drift"
+    },
+    {
+      "name": "Enter / Space on a focused button navigate and never activate it",
+      "ok": true,
+      "detail": [
+        "1.drift",
+        "1.reveal"
+      ]
+    },
+    {
+      "name": "help shows the simplified clicker model",
+      "ok": true,
+      "detail": " Steuerung Weiter: Space · Enter · → · ↓ · PageDown Zurück: Shift+Space · Backspace · ← · ↑ · PageUp F: Vollbild · P: Pause · R: Szene neu starten Jede Taste = genau ein Beat. Keine Taste springt eine"
+    },
+    {
+      "name": "help never calls arrows scene navigation",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "diagnostic lists key, code, repeat, action, Δt (newest first)",
+      "ok": true,
+      "detail": [
+        [
+          "PageDown",
+          "PageDown",
+          "ja",
+          "",
+          "",
+          "Ignoriert · gehalten (Auto-Repeat)",
+          "7"
+        ],
+        [
+          "PageDown",
+          "PageDown",
+          "",
+          "",
+          "",
+          "Nächster Beat",
+          "306"
+        ],
+        [
+          "p",
+          "KeyP",
+          "",
+          "",
+          "",
+          "Utility · Pause",
+          "307"
+        ],
+        [
+          "p",
+          "KeyP",
+          "",
+          "",
+          "",
+          "Utility · Pause",
+          "304"
+        ],
+        [
+          "b",
+          "KeyB",
+          "",
+          "",
+          "",
+          "Ignoriert · Blackout-Taste (nicht belegt)",
+          "305"
+        ],
+        [
+          "PageUp",
+          "PageUp",
+          "",
+          "",
+          "",
+          "Vorheriger Beat",
+          "450"
+        ],
+        [
+          "PageDown",
+          "PageDown",
+          "",
+          "",
+          "",
+          "Nächster Beat",
+          "–"
+        ]
+      ]
+    },
+    {
+      "name": "diagnostic keeps only the last 20 inputs",
+      "ok": true,
+      "detail": 20
+    },
+    {
+      "name": "diagnostic reset clears the log",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "diagnostic never appears in live mode",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "diagnostic never appears in recording mode",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "reset=1 is removed from the address bar after use",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reload in live mode restores the last beat",
+      "ok": true,
+      "detail": [
+        "4.next",
+        "4.next"
+      ]
+    },
+    {
+      "name": "restored beat is settled (no replay, no timeline job pending)",
+      "ok": true,
+      "detail": [
+        null,
+        0
+      ]
+    },
+    {
+      "name": "navigation continues after the restore",
+      "ok": true,
+      "detail": "4.protect"
+    },
+    {
+      "name": "a fresh open starts at the standby (no stale surprise)",
+      "ok": true,
+      "detail": "1.standby"
+    },
+    {
+      "name": "resume=1 restores the saved beat on a fresh open",
+      "ok": true,
+      "detail": "4.next"
+    },
+    {
+      "name": "reset=1 starts at the standby",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reload after reset stays at the standby",
+      "ok": true,
+      "detail": "1.standby"
+    },
+    {
+      "name": "saved state older than 6 h is ignored",
+      "ok": true,
+      "detail": "1.standby"
+    },
+    {
+      "name": "corrupt saved state is ignored",
+      "ok": true,
+      "detail": "1.standby"
+    },
+    {
+      "name": "pause is never restored after a reload",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "rehearsal reload: clock continues and recovery is shown",
+      "ok": true,
+      "detail": {
+        "t": "0:04",
+        "rec": "Wiederhergestellt nach Neuladen: Szene 1 · Beat 3"
+      }
+    },
+    {
+      "name": "rehearsal fresh open announces the saved position",
+      "ok": true,
+      "detail": "Gespeicherte Position vorhanden: Szene 1 · Beat 3 (Neuladen stellt sie wieder her)"
+    },
+    {
+      "name": "„Präsentation von Anfang starten\" returns to the standby",
+      "ok": true,
+      "detail": {
+        "index": 0,
+        "beat": -1,
+        "gen": 2,
+        "sceneId": "hook",
+        "sceneNumber": 1,
+        "sceneTitle": "Hook",
+        "beatId": null,
+        "beatCount": 3,
+        "sceneCount": 7,
+        "paused": false,
+        "started": false,
+        "atEnd": false
+      }
+    },
+    {
+      "name": "after restart the first press starts scene 1",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "fullscreen toggles with F (headless: 10 entries)",
+      "ok": true,
+      "detail": {
+        "supported": true,
+        "entered": 10
+      }
+    },
+    {
+      "name": "navigation works in and after fullscreen",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "fullscreen can always be left again",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "20 × pause/resume during the launch ends in the exact launch state",
+      "ok": true,
+      "detail": [
+        false,
+        null
+      ]
+    },
+    {
+      "name": "a forward press while paused resumes and advances one beat",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "hidden tab settles the running beat (CSS and timeline stay in sync)",
+      "ok": true,
+      "detail": [
+        true,
+        false,
+        null
+      ]
+    },
+    {
+      "name": "navigation continues after the tab is visible again",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "scene 7 shows only the kicker and the closing statement",
+      "ok": true,
+      "detail": "Nächster Schritt · Android-PilotNicht die nächsten Features.Die ersten echten Nutzer."
+    },
+    {
+      "name": "no QR, pilot percentage, interview target, 20-user or 14-day limit anywhere on stage",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no QR image in the document",
+      "ok": true,
+      "detail": [
+        "./assets/operator/orbit-standing.png",
+        "./assets/operator/orbit-standing.png",
+        "./assets/operator/orbit-standing.png"
+      ]
+    },
+    {
+      "name": "final statement unchanged",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "approved evidence still on stage (44 %, JIM, 46,5 %, 81 %, CHE, 2,9 Mio., Destatis)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no console error, page error or failed request (main run)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "20 launch/result cycles end on the result",
+      "ok": true,
+      "detail": "4.result"
+    },
+    {
+      "name": "DOM: live elements unchanged, node counter bounded (no growth trend)",
+      "ok": true,
+      "detail": [
+        1229,
+        1229,
+        1689,
+        1689,
+        1699
+      ]
+    },
+    {
+      "name": "event listeners unchanged after stress",
+      "ok": true,
+      "detail": [
+        32,
+        32
+      ]
+    },
+    {
+      "name": "running animations unchanged after stress",
+      "ok": true,
+      "detail": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "timeline jobs unchanged after stress",
+      "ok": true,
+      "detail": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "at most one rAF chain pending",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "name": "canvas backing bounded (only the active scene holds buffers)",
+      "ok": true,
+      "detail": [
+        1.7,
+        1
+      ]
+    },
+    {
+      "name": "heap shows no unbounded growth (< 4 MB over the whole stress)",
+      "ok": true,
+      "detail": [
+        2.58,
+        2.81
+      ]
+    },
+    {
+      "name": "only the active scene is mounted after stress",
+      "ok": true,
+      "detail": [
+        "thesis"
+      ]
+    },
+    {
+      "name": "no console error during stress",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "every unmount released its canvas buffers",
+      "ok": true,
+      "detail": [
+        "thesis:false",
+        "demo:true",
+        "pilot:true"
+      ]
+    },
+    {
+      "name": "reduced motion: forward run visits every beat",
+      "ok": true,
+      "detail": "1.standby 1.plan 1.drift 1.reveal 2.stat 3.stat 3.thesis 4.create 4.generate 4.route 4.next 4.protect 4.launch 4.active 4.result 5.route 5.built 5.prove 6.segment 6.compare 6.model 7.close"
+    },
+    {
+      "name": "reduced motion: back to the standby",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reduced motion: no errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "phone portrait 390x844@3 touch: all beats reached",
+      "ok": true,
+      "detail": {
+        "index": 6,
+        "beat": 0,
+        "gen": 22,
+        "sceneId": "pilot",
+        "sceneNumber": 7,
+        "sceneTitle": "Finaler Aufruf",
+        "beatId": "close",
+        "beatCount": 1,
+        "sceneCount": 7,
+        "paused": false,
+        "started": true,
+        "atEnd": true
+      }
+    },
+    {
+      "name": "phone portrait 390x844@3 touch: no page scroll",
+      "ok": true,
+      "detail": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "phone portrait 390x844@3 touch: no errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "phone portrait 390x844@3 touch: Mobile Safe tier, canvas ≤ 1x stage",
+      "ok": true,
+      "detail": [
+        "mobile",
+        [
+          1440,
+          810
+        ]
+      ]
+    },
+    {
+      "name": "phone landscape 844x390@3 touch: all beats reached",
+      "ok": true,
+      "detail": {
+        "index": 6,
+        "beat": 0,
+        "gen": 22,
+        "sceneId": "pilot",
+        "sceneNumber": 7,
+        "sceneTitle": "Finaler Aufruf",
+        "beatId": "close",
+        "beatCount": 1,
+        "sceneCount": 7,
+        "paused": false,
+        "started": true,
+        "atEnd": true
+      }
+    },
+    {
+      "name": "phone landscape 844x390@3 touch: no page scroll",
+      "ok": true,
+      "detail": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "phone landscape 844x390@3 touch: no errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "phone landscape 844x390@3 touch: Mobile Safe tier, canvas ≤ 1x stage",
+      "ok": true,
+      "detail": [
+        "mobile",
+        [
+          1920,
+          1080
+        ]
+      ]
+    },
+    {
+      "name": "MacBook-like 1512x982@2: all beats reached",
+      "ok": true,
+      "detail": {
+        "index": 6,
+        "beat": 0,
+        "gen": 22,
+        "sceneId": "pilot",
+        "sceneNumber": 7,
+        "sceneTitle": "Finaler Aufruf",
+        "beatId": "close",
+        "beatCount": 1,
+        "sceneCount": 7,
+        "paused": false,
+        "started": true,
+        "atEnd": true
+      }
+    },
+    {
+      "name": "MacBook-like 1512x982@2: no page scroll",
+      "ok": true,
+      "detail": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "MacBook-like 1512x982@2: no errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "MacBook-like 1512x982@2: Desktop High tier (no visual downgrade)",
+      "ok": true,
+      "detail": "high"
+    },
+    {
+      "name": "desktop 1920x1080@3 (DPR 3 simulation): all beats reached",
+      "ok": true,
+      "detail": {
+        "index": 6,
+        "beat": 0,
+        "gen": 22,
+        "sceneId": "pilot",
+        "sceneNumber": 7,
+        "sceneTitle": "Finaler Aufruf",
+        "beatId": "close",
+        "beatCount": 1,
+        "sceneCount": 7,
+        "paused": false,
+        "started": true,
+        "atEnd": true
+      }
+    },
+    {
+      "name": "desktop 1920x1080@3 (DPR 3 simulation): no page scroll",
+      "ok": true,
+      "detail": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "desktop 1920x1080@3 (DPR 3 simulation): no errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "desktop 1920x1080@3 (DPR 3 simulation): Desktop High tier (no visual downgrade)",
+      "ok": true,
+      "detail": "high"
+    },
+    {
+      "name": "offline after load: whole pitch plays, every image decoded",
+      "ok": true,
+      "detail": [
+        "7.close",
+        true,
+        []
+      ]
+    },
+    {
+      "name": "pdf: seven scenes rendered, no overlays, no running jobs",
+      "ok": true,
+      "detail": {
+        "scenes": [
+          {
+            "id": "scene-hook",
+            "h": 1062,
+            "beat": "2"
+          },
+          {
+            "id": "scene-problem",
+            "h": 1062.0001220703125,
+            "beat": "0"
+          },
+          {
+            "id": "scene-thesis",
+            "h": 1062,
+            "beat": "1"
+          },
+          {
+            "id": "scene-demo",
+            "h": 1062.000244140625,
+            "beat": "6"
+          },
+          {
+            "id": "scene-progress",
+            "h": 1062,
+            "beat": "2"
+          },
+          {
+            "id": "scene-market",
+            "h": 1062,
+            "beat": "2"
+          },
+          {
+            "id": "scene-pilot",
+            "h": 1062,
+            "beat": "0"
+          }
+        ],
+        "overlays": 0,
+        "jobs": 0,
+        "s7": "Nächster Schritt · Android-PilotNicht die nächsten Features.Die ersten echten Nutzer."
+      }
+    },
+    {
+      "name": "pdf: exactly 7 pages of 16:9",
+      "ok": true,
+      "detail": {
+        "pages": 7,
+        "mediaBox": [
+          1440,
+          810
+        ]
+      }
+    },
+    {
+      "name": "pdf: no errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "zero external requests",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no review screenshot or contact sheet loaded at runtime",
+      "ok": true,
+      "detail": []
+    }
+  ]
+}

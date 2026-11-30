@@ -1,0 +1,188 @@
+{
+  "date": "2026-11-30T09:38:32.464Z",
+  "chromium": "158.0.8127.36",
+  "note": "Headless Chromium, software rendering, 1920 x 1080 @1x. Indicative only; not a MacBook or phone measurement.",
+  "segments": [
+    {
+      "name": "idle · scene 5 settled",
+      "frames": 151,
+      "avgMs": 16.7,
+      "fps": 60,
+      "p95Ms": 16.8,
+      "maxMs": 16.8,
+      "dropped": 0,
+      "longTasks": 0,
+      "longestTaskMs": 0,
+      "canvases": [
+        "th-core 520x520",
+        "dm-backdrop 300x150",
+        "dm-core 300x150",
+        "pl-backdrop 300x150",
+        "pl-core 300x150"
+      ],
+      "tier": "Desktop High",
+      "at": "5.prove",
+      "heapMB": 1.98
+    },
+    {
+      "name": "scene 1 · plan fragmentation (drift)",
+      "frames": 246,
+      "avgMs": 17.1,
+      "fps": 58,
+      "p95Ms": 16.8,
+      "maxMs": 49.9,
+      "dropped": 6,
+      "longTasks": 0,
+      "longestTaskMs": 0,
+      "canvases": [
+        "th-core 520x520",
+        "dm-backdrop 300x150",
+        "dm-core 300x150",
+        "pl-backdrop 300x150",
+        "pl-core 300x150"
+      ],
+      "tier": "Desktop High",
+      "at": "1.drift",
+      "heapMB": 2.01
+    },
+    {
+      "name": "scene 2 · combined reveal (one press)",
+      "frames": 213,
+      "avgMs": 17.1,
+      "fps": 59,
+      "p95Ms": 16.8,
+      "maxMs": 33.4,
+      "dropped": 5,
+      "longTasks": 0,
+      "longestTaskMs": 0,
+      "canvases": [
+        "th-core 520x520",
+        "dm-backdrop 300x150",
+        "dm-core 300x150",
+        "pl-backdrop 300x150",
+        "pl-core 300x150"
+      ],
+      "tier": "Desktop High",
+      "at": "2.stat",
+      "heapMB": 2.07
+    },
+    {
+      "name": "scene 3 · orbit + thesis formation",
+      "frames": 191,
+      "avgMs": 16.8,
+      "fps": 60,
+      "p95Ms": 16.8,
+      "maxMs": 33.4,
+      "dropped": 1,
+      "longTasks": 0,
+      "longestTaskMs": 0,
+      "canvases": [
+        "th-core 520x520",
+        "dm-backdrop 300x150",
+        "dm-core 300x150",
+        "pl-backdrop 300x150",
+        "pl-core 300x150"
+      ],
+      "tier": "Desktop High",
+      "at": "3.thesis",
+      "heapMB": 2.16
+    },
+    {
+      "name": "scene 4 · Quick Focus → Cosmic Core",
+      "frames": 246,
+      "avgMs": 22.8,
+      "fps": 44,
+      "p95Ms": 33.4,
+      "maxMs": 83.3,
+      "dropped": 84,
+      "longTasks": 0,
+      "longestTaskMs": 0,
+      "canvases": [
+        "th-core 520x520",
+        "dm-backdrop 1920x1080",
+        "dm-core 1920x1080",
+        "pl-backdrop 300x150",
+        "pl-core 300x150"
+      ],
+      "tier": "Desktop High",
+      "at": "4.launch",
+      "heapMB": 2.29
+    },
+    {
+      "name": "scene 4 · active Core",
+      "frames": 182,
+      "avgMs": 16.8,
+      "fps": 60,
+      "p95Ms": 16.8,
+      "maxMs": 33.3,
+      "dropped": 1,
+      "longTasks": 0,
+      "longestTaskMs": 0,
+      "canvases": [
+        "th-core 520x520",
+        "dm-backdrop 1920x1080",
+        "dm-core 1920x1080",
+        "pl-backdrop 300x150",
+        "pl-core 300x150"
+      ],
+      "tier": "Desktop High",
+      "at": "4.active",
+      "heapMB": 2.25
+    },
+    {
+      "name": "scene 4 · result contraction",
+      "frames": 199,
+      "avgMs": 19.4,
+      "fps": 51,
+      "p95Ms": 33.4,
+      "maxMs": 66.6,
+      "dropped": 30,
+      "longTasks": 0,
+      "longestTaskMs": 0,
+      "canvases": [
+        "th-core 520x520",
+        "dm-backdrop 1920x1080",
+        "dm-core 1920x1080",
+        "pl-backdrop 300x150",
+        "pl-core 300x150"
+      ],
+      "tier": "Desktop High",
+      "at": "4.result",
+      "heapMB": 2.2
+    },
+    {
+      "name": "scene 7 · final ambient state",
+      "frames": 290,
+      "avgMs": 17.4,
+      "fps": 57,
+      "p95Ms": 16.8,
+      "maxMs": 50,
+      "dropped": 12,
+      "longTasks": 0,
+      "longestTaskMs": 0,
+      "canvases": [
+        "th-core 520x520",
+        "dm-backdrop 300x150",
+        "dm-core 300x150",
+        "pl-backdrop 1920x1080",
+        "pl-core 1920x1080"
+      ],
+      "tier": "Desktop High",
+      "at": "7.close",
+      "heapMB": 2.26
+    }
+  ],
+  "resizeStorm": {
+    "viewport": "390 x 844/780 @3x, 30 resizes",
+    "layoutsBefore": 1,
+    "layoutsAfter": 1,
+    "skipped": 30,
+    "spriteBakes": 0,
+    "canvas": [
+      1440,
+      810
+    ],
+    "dpr": 0.75,
+    "tier": "Mobile Safe"
+  }
+}

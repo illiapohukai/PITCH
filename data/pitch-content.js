@@ -1,7 +1,7 @@
 /*
  * Focus Mode+ Pitch · central content configuration.
  *
- * Every research value, validation value, business-model value and the QR asset path lives here.
+ * Every research value, validation value, business-model value and the closing copy lives here.
  * Scenes read from window.PITCH_CONTENT only; no scene file hardcodes these values.
  *
  * Placeholders
@@ -89,29 +89,12 @@
     // Neutral copy shown while the values above are unresolved.
     validationFallback: ['Pilot vorbereitet', 'Messbare Hypothesen definiert'],
 
-    /* ------------------------------------------------------------ Scene 7 · Pilot */
-    pilotSize: '20',
-    pilotSizeLabel: 'Android-Testnutzer',
-    pilotDuration: '14 Tage',
-    pilotRoute: ['Mission erstellt', 'erste Session', '3 Sessions', 'Rückkehr Tag 7', 'Interview'],
-    activationTarget: '60 %',
-    activationLabel: 'erste Mission',
-    threeSessionTarget: '40 %',
-    threeSessionLabel: 'mindestens 3 Sessions',
-    daySevenTarget: '30 %',
-    daySevenLabel: 'Rückkehr an Tag 7',
-    followUpInterviews: '5–8',
-    followUpLabel: 'Interviews',
-    pilotTargetsLabel: 'Interne Pilotziele, keine Branchenbenchmarks',
-
-    /*
-     * QR slot. The stage always shows this one file at 300 × 300 px (1920 × 1080 stage).
-     * The repository ships pilot-qr.svg as a copy of pilot-qr-placeholder.svg (not scannable).
-     * To go live, overwrite pitch/assets/pilot-qr.svg with the final square QR; nothing else changes.
-     */
-    qrAsset: './assets/pilot-qr.svg',
-    qrPlaceholderAsset: './assets/pilot-qr-placeholder.svg',
-    qrCaption: 'Pilot-Link per QR',
+    /* ------------------------------------------------------------ Scene 7 · Final CTA */
+    // The live pitch shows no QR code, no pilot percentages or interview targets, no fixed number
+    // of pilot places and no fixed pilot duration. Only the approved closing statement.
+    closingKicker: 'Nächster Schritt · Android-Pilot',
+    closingLineA: 'Nicht die nächsten Features.',
+    closingLineB: 'Die ersten echten Nutzer.',
 
     /* ------------------------------------------------------------ Camera-safe area (stage px) */
     cameraSafeArea: { corner: 'top-right', width: 320, height: 220 }

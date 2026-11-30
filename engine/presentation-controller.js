@@ -1,16 +1,38 @@
 /*
- * Focus Mode+ Pitch · presentation controller.
+ * Focus Mode+ Pitch · presentation controller (the single authority for the presentation state).
  *
- * Owns the seven scenes, their manually advanced beats, scene crossfades, the input lock, pause and
- * the 1920 x 1080 stage fit. A scene route change has exactly one motion owner: the scene
- * crossfade here. Everything inside a scene is driven by beat classes (CSS transitions) and the
- * scene's own timeline scope.
+ * State: scene index, beat index, transition generation, paused, started. Nothing else keeps its own
+ * scene/beat counter: input, rehearsal overlay, URL handling and recovery all read snapshot() and
+ * call next() / prev() / goTo().
+ *
+ * One mental model for the presenter: next() = exactly one beat forward, prev() = exactly one beat
+ * back. A scene changes only as the consequence of leaving its last beat (forward) or its first
+ * beat (back). There is no scene-jump command in the presentation controls.
+ *
+ * Determinism
+ *   - Every navigation increments the generation; scheduled steps and tweens created through the
+ *     scene context check it, so a callback of an abandoned beat can never touch the screen (on top
+ *     of the scope cancellation).
+ *   - Forward: if the current beat is still running (timeline jobs or CSS transitions), it is first
+ *     settled to its exact final state, then the next beat animates from that clean state. The same
+ *     happens before a scene is left forward, so the leaving scene fades from a settled state.
+ *   - Back: the target beat is reconstructed instantly in its stable final state (timeline cancelled,
+ *     the scene's sub-step classes cleared and rebuilt, canvases re-set); nothing is reversed frame
+ *     by frame.
+ *   - Hidden tab: a running beat is settled, so CSS (wall clock) and the timeline (play time) can
+ *     never drift apart.
+ *
+ * Lifecycle: only the active scene (plus the one fading out for ≤ 0.94 s) is mounted. On unmount the
+ * scene's timeline scope and loops are cancelled, exit() and reset() run, transient classes are
+ * cleared and its large canvas buffers are released (re-allocated on the next entry).
  *
  * Scene contract (see scenes/*.js):
- *   { id, number, title, beats: [ids], tone(beat) -> 'light'|'dark',
- *     build(ctx), enter(ctx), apply(ctx, beat, { instant }), reset(ctx), exit(ctx), resize(ctx) }
- * apply() must bring the scene to the exact final state of `beat`. When it animates, it starts
- * from the settled state of beat - 1: the controller settles a running beat before advancing.
+ *   { id, number, title, beats: [ids], tone(beat) -> 'light'|'dark'|'aubergine', steps: [classes],
+ *     cores(ctx) -> [FocusCore], pdfBeat, build(ctx), enter(ctx), apply(ctx, beat, { instant }),
+ *     reset(ctx), exit(ctx), resize(ctx) }
+ * apply() must bring the scene to the exact final state of `beat`. When it animates, it starts from
+ * the settled state of beat - 1. `steps` lists every sub-step class a beat may add; the controller
+ * removes them before each apply(), so apply() always rebuilds exactly the target beat.
  */
 (function (global) {
   'use strict';
@@ -18,23 +40,25 @@
   const Pitch = global.Pitch = global.Pitch || {};
   const T = Pitch.timeline;
   const STAGE_W = 1920, STAGE_H = 1080;
-  const BEAT_LOCK_MS = 420;
-  const SCENE_LOCK_MS = 700;
   const LEAVE_MS = 940;
   const TONES = { light: '#F6F1E7', dark: '#07091B', aubergine: '#160D1B' };
 
   const defs = [];
   const ctxs = [];
   const listeners = [];
-  const state = { index: -1, beat: -1, lockUntil: 0, paused: false, started: false, pausedAnims: [] };
+  const state = { index: -1, beat: -1, gen: 0, paused: false, started: false, pausedAnims: [], busy: false };
   const leaving = new Map(); // scene index -> timeline step id
+  const life = {}; // scene id -> { enters, exits }
   let stageEl = null;
   let scale = 1;
 
   function registerScene(def) { defs.push(def); }
 
   function emit(type) {
-    for (let i = 0; i < listeners.length; i++) listeners[i](type, snapshot());
+    const snap = snapshot();
+    for (let i = 0; i < listeners.length; i++) {
+      try { listeners[i](type, snap); } catch (e) { console.error('[pitch] listener failed', e); }
+    }
   }
   function on(fn) { listeners.push(fn); }
 
@@ -43,6 +67,7 @@
     return {
       index: state.index,
       beat: state.beat,
+      gen: state.gen,
       sceneId: def ? def.id : null,
       sceneNumber: def ? def.number : 0,
       sceneTitle: def ? def.title : '',
@@ -50,7 +75,8 @@
       beatCount: def ? def.beats.length : 0,
       sceneCount: defs.length,
       paused: state.paused,
-      started: state.started
+      started: state.started,
+      atEnd: Boolean(def) && state.index === defs.length - 1 && state.beat === def.beats.length - 1
     };
   }
 
@@ -60,7 +86,7 @@
   function setBeatClasses(ctx, beat, instant) {
     const root = ctx.root, n = ctx.def.beats.length;
     if (instant) { root.classList.add('is-instant'); reflow(root); }
-    root.dataset.beat = String(beat);
+    if (beat >= 0) root.dataset.beat = String(beat); else delete root.dataset.beat;
     for (let i = 0; i < n; i++) root.classList.toggle('beat-' + i, i <= beat);
     if (instant) {
       reflow(root);
@@ -71,13 +97,23 @@
 
   function makeCtx(def, root) {
     const scope = def.id, loopScope = def.id + ':loop';
+    /* A callback runs only if no navigation happened since it was scheduled. */
+    function guard(fn) {
+      if (!fn) return fn;
+      const g = state.gen;
+      return function () { if (g === state.gen) return fn.apply(null, arguments); };
+    }
     return {
       def: def,
       root: root,
       scope: scope,
       data: global.PITCH_CONTENT,
-      after: function (ms, fn) { return T.after(scope, reducedScale(ms), fn); },
-      tween: function (o) { o.dur = reducedScale(o.dur || 0); o.delay = reducedScale(o.delay || 0); return T.tween(scope, o); },
+      after: function (ms, fn) { return T.after(scope, reducedScale(ms), guard(fn)); },
+      tween: function (o) {
+        o.dur = reducedScale(o.dur || 0); o.delay = reducedScale(o.delay || 0);
+        o.update = guard(o.update); if (o.done) o.done = guard(o.done);
+        return T.tween(scope, o);
+      },
       loop: function (fn) { return T.frame(loopScope, fn); },
       stopLoops: function () { T.cancel(loopScope); },
       reduced: function () { return Boolean(Pitch.modes && Pitch.modes.reducedMotion); },
@@ -93,23 +129,55 @@
     return Pitch.modes && Pitch.modes.reducedMotion ? Math.min(ms, ms * 0.25) : ms;
   }
 
-  /* Preload and decode only the current and the next scene's assets. */
+  function coresOf(ctx) { return ctx.def.cores ? ctx.def.cores(ctx).filter(Boolean) : []; }
+
+  /* Decode only the current and the next scene's assets before their beats need them (never review
+     images). A few seconds after the start the later scenes' few small files are fetched without
+     decoding (no image memory), so a dropped connection mid-pitch on a hosted URL cannot leave a
+     blank beat. */
   const preloaded = new Map();
+  const decoded = new Set();
+  function fetchAsset(src) {
+    let img = preloaded.get(src);
+    if (!img) {
+      img = new Image();
+      img.decoding = 'async';
+      img.src = src;
+      preloaded.set(src, img);
+    }
+    return img;
+  }
   function preload(index) {
     const def = defs[index];
     if (!def || !def.assets) return;
     def.assets.forEach(function (src) {
-      if (preloaded.has(src)) return;
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = src;
-      preloaded.set(src, img);
+      const img = fetchAsset(src);
+      if (decoded.has(src)) return;
+      decoded.add(src);
       if (img.decode) img.decode().catch(function () {});
     });
   }
+  function warmLater() {
+    defs.forEach(function (def) { (def.assets || []).forEach(fetchAsset); });
+  }
 
-  function lock(ms) { state.lockUntil = performance.now() + ms; }
-  function locked() { return performance.now() < state.lockUntil; }
+  /* Bake every Core's reusable sprites and deep-field haze while the standby screen is static, so a
+     scene entry during the pitch only allocates and draws (no long task inside a crossfade). It
+     runs again after a resize (e.g. entering fullscreen) only before the presentation started;
+     after that a changed backing ratio is baked lazily at the next scene entry. */
+  let prewarmTimer = 0;
+  function prewarm() {
+    prewarmTimer = 0;
+    ctxs.forEach(function (ctx) {
+      if (!ctx.def.prewarm || ctx.root.classList.contains('is-mounted')) return;
+      try { ctx.def.prewarm(ctx); } catch (e) { console.error('[pitch] prewarm failed', e); }
+    });
+  }
+  function schedulePrewarm(ms) {
+    if (state.started) return;
+    global.clearTimeout(prewarmTimer);
+    prewarmTimer = global.setTimeout(prewarm, ms);
+  }
 
   function updateTone() {
     const def = defs[state.index];
@@ -129,6 +197,7 @@
     ctx.root.classList.add('is-active');
     if (ctx.def.resize) ctx.def.resize(ctx);
     if (ctx.def.enter) ctx.def.enter(ctx);
+    (life[ctx.def.id] = life[ctx.def.id] || { enters: 0, exits: 0 }).enters += 1;
   }
 
   function leave(index) {
@@ -143,16 +212,23 @@
     }));
   }
 
-  /* After the crossfade: stop everything, reset to the pre-state, unmount (display: none). */
+  /* After the crossfade: stop everything, reset to the pre-state, release buffers, unmount. */
   function finishLeave(index) {
     const ctx = ctxs[index];
     T.cancel(ctx.scope);
     ctx.stopLoops();
     if (ctx.def.exit) ctx.def.exit(ctx);
     if (ctx.def.reset) ctx.def.reset(ctx);
+    if (ctx.def.steps) Pitch.seq.clear(ctx.root, ctx.def.steps);
     setBeatClasses(ctx, -1, true);
-    delete ctx.root.dataset.beat;
     ctx.root.classList.remove('is-leaving', 'is-mounted', 'is-active', 'blend-in', 'blend-out');
+    coresOf(ctx).forEach(function (c) { c.release(); });
+    (life[ctx.def.id] = life[ctx.def.id] || { enters: 0, exits: 0 }).exits += 1;
+    // Lifecycle assertion: an unmounted scene owns no timeline job of any kind.
+    const counts = T.debugCounts();
+    Object.keys(counts).forEach(function (k) {
+      if (k.indexOf(ctx.def.id + ':') === 0) console.error('[pitch lifecycle] ' + k + ' still scheduled after ' + ctx.def.id + ' unmounted');
+    });
   }
 
   /* An instant beat keeps transitions off while the scene's own apply() adds its classes too, so
@@ -162,7 +238,9 @@
     T.cancel(ctx.scope);
     if (instant) { root.classList.add('is-instant'); reflow(root); }
     setBeatClasses(ctx, beat, false);
-    if (ctx.def.apply) ctx.def.apply(ctx, beat, { instant: Boolean(instant) });
+    if (ctx.def.steps) Pitch.seq.clear(root, ctx.def.steps);
+    if (beat < 0) { if (ctx.def.reset) ctx.def.reset(ctx); }
+    else if (ctx.def.apply) ctx.def.apply(ctx, beat, { instant: Boolean(instant) });
     if (instant) {
       reflow(root);
       root.classList.remove('is-instant');
@@ -170,52 +248,80 @@
     }
   }
 
+  /* Is the current beat still moving? Timeline steps/tweens or CSS transitions (ambient infinite
+     CSS animations and canvas loops do not count). */
+  function transitionsRunning(root) {
+    if (!root.getAnimations) return false;
+    const list = root.getAnimations({ subtree: true });
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i];
+      const isTransition = typeof global.CSSTransition !== 'undefined' ? a instanceof global.CSSTransition : Boolean(a.transitionProperty);
+      if (isTransition && (a.playState === 'running' || a.pending)) return true;
+    }
+    return false;
+  }
+  function isRunning(ctx) { return T.pending(ctx.scope) > 0 || transitionsRunning(ctx.root); }
+
   /* Bring the running beat to its final state so the next beat animates from a clean state. */
   function settleCurrent() {
     const ctx = ctxs[state.index];
-    if (!ctx || state.beat < 0) return;
-    if (T.pending(ctx.scope) > 0) applyBeat(ctx, state.beat, true);
+    if (!ctx || state.beat < 0 || !isRunning(ctx)) return false;
+    applyBeat(ctx, state.beat, true);
+    return true;
   }
+
+  function minBeat(index, opts) { return (opts && opts.allowStandby) || index === 0 ? -1 : 0; }
 
   function goTo(index, beat, opts) {
     opts = opts || {};
-    if (index < 0 || index >= defs.length) return false;
+    if (state.busy || index < 0 || index >= defs.length) return false;
     const def = defs[index];
-    beat = Math.max(opts.allowStandby ? -1 : 0, Math.min(def.beats.length - 1, beat));
-    resume();
-    if (index !== state.index) {
-      const blend = Boolean(defs[index].blendIn) && state.index === index - 1;
-      if (state.index >= 0) { ctxs[state.index].root.classList.toggle('blend-out', blend); leave(state.index); }
-      const ctx = ctxs[index];
-      ctx.root.classList.toggle('blend-in', blend);
-      if (ctx.def.reset) ctx.def.reset(ctx);
-      setBeatClasses(ctx, -1, true);
-      state.index = index;
-      state.beat = -1;
-      preload(index);
-      preload(index + 1);
-      mount(index);
-      if (beat >= 0) {
-        if (opts.instant) applyBeat(ctx, beat, true);
+    beat = Math.max(minBeat(index, opts), Math.min(def.beats.length - 1, beat));
+    if (index === state.index && beat === state.beat && !opts.replay) return false;
+    state.busy = true;
+    try {
+      resume();
+      state.gen += 1;
+      if (Pitch.quality) Pitch.quality.quiet();
+      if (index !== state.index) {
+        const from = state.index;
+        if (from >= 0) {
+          if (index > from) settleCurrent();
+          const blend = Boolean(def.blendIn) && from === index - 1;
+          ctxs[from].root.classList.toggle('blend-out', blend);
+          leave(from);
+        }
+        const ctx = ctxs[index];
+        ctx.root.classList.toggle('blend-in', Boolean(def.blendIn) && from === index - 1);
+        if (ctx.def.reset) ctx.def.reset(ctx);
+        if (ctx.def.steps) Pitch.seq.clear(ctx.root, ctx.def.steps);
+        setBeatClasses(ctx, -1, true);
+        state.index = index;
+        state.beat = -1;
+        preload(index);
+        preload(index + 1);
+        mount(index);
+        if (beat >= 0) {
+          if (opts.instant) applyBeat(ctx, beat, true);
+          else {
+            // Settle every beat before the target, then animate the target beat.
+            if (beat > 0) applyBeat(ctx, beat - 1, true);
+            applyBeat(ctx, beat, false);
+          }
+        } else applyBeat(ctx, -1, true);
+        state.beat = beat;
+      } else {
+        const ctx = ctxs[index];
+        if (opts.instant || beat < state.beat) applyBeat(ctx, beat, true);
         else {
-          // Settle every beat before the target, then animate the target beat.
-          if (beat > 0) applyBeat(ctx, beat - 1, true);
+          settleCurrent();
+          if (beat > state.beat + 1) applyBeat(ctx, beat - 1, true);
           applyBeat(ctx, beat, false);
         }
+        state.beat = beat;
       }
-      state.beat = beat;
-      lock(SCENE_LOCK_MS);
-    } else {
-      const ctx = ctxs[index];
-      if (beat === state.beat && !opts.replay) return false;
-      if (opts.instant || beat < state.beat) applyBeat(ctx, beat, true);
-      else {
-        settleCurrent();
-        if (beat > state.beat + 1) applyBeat(ctx, beat - 1, true);
-        applyBeat(ctx, beat, false);
-      }
-      state.beat = beat;
-      lock(BEAT_LOCK_MS);
+    } finally {
+      state.busy = false;
     }
     updateTone();
     emit('change');
@@ -226,56 +332,58 @@
     if (!state.started) { state.started = true; emit('start'); }
   }
 
-  /* Space: next beat; after the last beat, the next scene. */
+  /* Forward: exactly one beat; after a scene's last beat, the next scene's first beat. Returns what
+     happened ('next' | 'end' | 'busy'), for the clicker diagnostic. */
   function next() {
-    if (locked()) return;
+    if (state.busy || state.index < 0) return 'busy';
     markStarted();
     const def = defs[state.index];
-    if (state.beat < def.beats.length - 1) goTo(state.index, state.beat + 1);
-    else if (state.index < defs.length - 1) goTo(state.index + 1, 0);
+    if (state.beat < def.beats.length - 1) { goTo(state.index, state.beat + 1); return 'next'; }
+    if (state.index < defs.length - 1) { goTo(state.index + 1, 0); return 'next'; }
+    settleCurrent();
+    return 'end';
   }
 
-  /* Shift + Space: previous beat (instant); before the first beat, the previous scene's last beat. */
+  /* Back: exactly one beat, reconstructed in its settled state; before a scene's first beat, the
+     previous scene's last beat; before scene 1's first beat, the standby. */
   function prev() {
-    if (locked()) return;
-    if (state.beat > 0) goTo(state.index, state.beat - 1, { instant: true });
-    else if (state.index > 0) goTo(state.index - 1, defs[state.index - 1].beats.length - 1, { instant: true });
+    if (state.busy || state.index < 0) return 'busy';
+    if (state.beat > minBeat(state.index)) { goTo(state.index, state.beat - 1, { instant: true }); return 'prev'; }
+    if (state.index > 0) { goTo(state.index - 1, defs[state.index - 1].beats.length - 1, { instant: true }); return 'prev'; }
+    return 'start';
   }
 
-  function nextScene() {
-    if (locked() || state.index >= defs.length - 1) return;
-    markStarted();
-    goTo(state.index + 1, 0);
-  }
-
-  /* Left arrow: back to the settled final state of the previous scene. */
-  function prevScene() {
-    if (locked() || state.index <= 0) return;
-    goTo(state.index - 1, defs[state.index - 1].beats.length - 1, { instant: true });
-  }
-
-  /* R: replay the current scene from its pre-state. */
+  /* R: replay the current scene from its pre-state (first beat animates again). */
   function restart() {
-    if (locked()) return;
+    if (state.busy || state.index < 0 || state.beat < 0) return; // standby has nothing to replay
     const ctx = ctxs[state.index];
     resume();
+    state.gen += 1;
+    if (Pitch.quality) Pitch.quality.quiet();
     T.cancel(ctx.scope);
     ctx.stopLoops();
     if (ctx.def.exit) ctx.def.exit(ctx);
     if (ctx.def.reset) ctx.def.reset(ctx);
+    if (ctx.def.steps) Pitch.seq.clear(ctx.root, ctx.def.steps);
     setBeatClasses(ctx, -1, true);
     state.beat = -1;
     if (ctx.def.enter) ctx.def.enter(ctx);
     applyBeat(ctx, 0, false);
     state.beat = 0;
-    lock(SCENE_LOCK_MS);
     updateTone();
     emit('change');
   }
 
+  /* Rehearsal „Präsentation von Anfang starten": scene 1 standby, not started. */
+  function resetToStart() {
+    goTo(0, -1, { instant: true, allowStandby: true, replay: true });
+    state.started = false;
+    emit('reset');
+  }
+
   /* P: pause every timeline job and every running CSS transition/animation. */
   function pause() {
-    if (state.paused) return;
+    if (state.paused || Pitch.modes.isPdf) return;
     state.paused = true;
     T.pause();
     // Flush pending style changes first, so transitions triggered in this frame exist and pause too.
@@ -298,7 +406,9 @@
 
   /* Fit the fixed 1920 x 1080 stage into the viewport (letterboxed, centred). */
   function fit() {
+    if (Pitch.modes.isPdf) return fitPdf();
     const vw = global.innerWidth, vh = global.innerHeight;
+    if (!vw || !vh) return;
     scale = Math.min(vw / STAGE_W, vh / STAGE_H);
     stageEl.style.setProperty('--stage-scale', String(scale));
     stageEl.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
@@ -306,7 +416,40 @@
       const ctx = ctxs[i];
       if (ctx.root.classList.contains('is-mounted') && ctx.def.resize) ctx.def.resize(ctx);
     }
+    if (ctxs.length && state.index >= 0) schedulePrewarm(1200);
     emit('resize');
+  }
+
+  /* PDF mode on screen: the stacked pages scaled to the window width (print uses 1:1 pages). */
+  function fitPdf() {
+    const s = Math.min(1, (global.innerWidth - 32) / STAGE_W);
+    document.documentElement.style.setProperty('--pdf-scale', String(Math.max(0.1, s)));
+    document.documentElement.style.setProperty('--pdf-height', Math.ceil(defs.length * (STAGE_H + 24) * s + 32) + 'px');
+  }
+
+  /* PDF mode: every scene mounted at once in one settled representative state, no loops. */
+  function initPdf() {
+    scale = 1;
+    ctxs.forEach(function (ctx, i) {
+      const def = ctx.def;
+      ctx.root.classList.add('is-instant');
+      ctx.root.classList.add('is-mounted', 'is-active');
+      ctx.root.removeAttribute('aria-hidden');
+      if (def.reset) def.reset(ctx);
+      if (def.resize) def.resize(ctx);
+      if (def.enter) def.enter(ctx);
+      state.index = i;
+      const beat = def.pdfBeat != null ? def.pdfBeat : def.beats.length - 1;
+      applyBeat(ctx, beat, true);
+      state.beat = beat;
+      ctx.stopLoops();
+      T.cancel(ctx.scope);
+      reflow(ctx.root);
+      ctx.root.classList.remove('is-instant');
+    });
+    fitPdf();
+    global.addEventListener('resize', fitPdf);
+    document.documentElement.classList.add('pdf-ready');
   }
 
   function init(opts) {
@@ -320,6 +463,7 @@
       root.setAttribute('aria-hidden', 'true');
       if (def.build) def.build(ctx);
     });
+    if (Pitch.modes.isPdf) { initPdf(); return; }
     fit();
     let resizeQueued = false;
     global.addEventListener('resize', function () {
@@ -327,10 +471,38 @@
       resizeQueued = true;
       global.requestAnimationFrame(function () { resizeQueued = false; fit(); });
     });
-    const startIndex = Math.max(0, Math.min(defs.length - 1, (opts.scene || 1) - 1));
+    // A hidden tab must not let CSS (wall clock) run ahead of the paused timeline.
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden && !state.paused) settleCurrent();
+    });
+    let startIndex = Math.max(0, Math.min(defs.length - 1, (opts.scene || 1) - 1));
+    if (opts.sceneId) {
+      const found = defs.findIndex(function (d) { return d.id === opts.sceneId; });
+      if (found >= 0) startIndex = found;
+    }
     if (opts.beat != null) goTo(startIndex, opts.beat, { instant: true, allowStandby: true });
     else goTo(startIndex, startIndex === 0 ? -1 : 0, { instant: true, allowStandby: true });
-    state.lockUntil = 0;
+    if (opts.started) state.started = true;
+    global.setTimeout(warmLater, 2500);
+    global.setTimeout(prewarm, 450);
+  }
+
+  /* Read-only diagnostics for rehearsal and the automated review (no side effects). */
+  function inspect() {
+    return {
+      state: snapshot(),
+      scale: scale,
+      mounted: ctxs.filter(function (c) { return c.root.classList.contains('is-mounted'); }).map(function (c) { return c.def.id; }),
+      leaving: Array.from(leaving.keys()).map(function (i) { return defs[i].id; }),
+      lifecycle: JSON.parse(JSON.stringify(life)),
+      cores: ctxs.reduce(function (o, c) {
+        const list = coresOf(c);
+        if (list.length) o[c.def.id] = list.map(function (core) { const m = core.memory(); m.fx = Object.assign({}, core.fx); return m; });
+        return o;
+      }, {}),
+      running: state.index >= 0 ? isRunning(ctxs[state.index]) : false,
+      timeline: T.debugCounts()
+    };
   }
 
   Pitch.registerScene = registerScene;
@@ -341,13 +513,16 @@
     goTo: goTo,
     next: next,
     prev: prev,
-    nextScene: nextScene,
-    prevScene: prevScene,
     restart: restart,
+    resetToStart: resetToStart,
+    settle: settleCurrent,
     togglePause: togglePause,
     pause: pause,
     resume: resume,
+    refit: fit,
+    inspect: inspect,
     scenes: function () { return defs.slice(); },
-    scale: function () { return scale; }
+    scale: function () { return scale; },
+    beatTotal: function () { return defs.reduce(function (n, d) { return n + d.beats.length; }, 0); }
   });
 })(window);

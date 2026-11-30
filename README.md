@@ -1,76 +1,89 @@
 # Focus Mode+ · Five-Minute Pitch Experience
 
-A standalone, deterministic, cinematic HTML presentation for the recorded five-minute pitch
-(German). Concept: **From Plan to Orbit**. Seven scenes, manually advanced beats, product-native
-replicas of the PWA, the Quick Focus → Cosmic Core transformation, recording and rehearsal modes.
+A standalone, deterministic, cinematic HTML presentation for the five-minute pitch (German).
+Concept: **From Plan to Orbit**. Seven scenes, **21 presenter presses**, product-native replicas of
+the PWA, the Quick Focus → Cosmic Core transformation, live / recording / rehearsal / PDF modes.
 
-It is isolated from the app: no PWA runtime, storage, service worker, Worker, AI or Android code is
-used or changed. Every asset is local; playback makes no network request.
+No PWA runtime, storage, service worker, Worker, AI or Android code is used. Every asset is local;
+playback makes no network request. The only thing written anywhere is the current position in this
+browser tab's `sessionStorage` (for reload recovery).
+
+Live-stage details (clicker, recovery, pre-stage test): **[docs/clicker-and-live-presentation.md](docs/clicker-and-live-presentation.md)**.
 
 ---
 
 ## 1. Run it
 
-Serve the `pitch/` folder **on its own origin** (recommended for recording):
+Serve this folder **on its own origin** (recommended for the stage and for recording):
 
 ```bash
-cd pitch
-python3 -m http.server 4173
+python3 -m http.server 4173      # from the repository root
 ```
 
 | Purpose | URL |
 |---|---|
+| **Live stage** (MacBook, projector, clicker) | http://localhost:4173/?mode=live |
 | Recording (Loom, Meet, OBS) | http://localhost:4173/?mode=recording |
-| Rehearsal (timer, cues, notes, warnings) | http://localhost:4173/?mode=rehearsal |
+| Rehearsal (timer, cues, notes, recovery, quality) | http://localhost:4173/?mode=rehearsal |
+| **Clicker diagnostic** (rehearsal only) | http://localhost:4173/?mode=rehearsal&clickerTest=1 |
+| Resume the saved position of this tab | `?mode=live&resume=1` |
+| Clear it and start at scene 1 | `?mode=live&reset=1` |
+| PDF fallback (one page per scene) | http://localhost:4173/?mode=pdf |
 | Review (clean stage, overlays on demand) | http://localhost:4173/ |
-| Jump to a state | `?scene=4&beat=5` (scene 1–7, beat from 0) |
+| Review deep link | `?scene=4&beat=5` (scene 1–7, beat from 0; `beat=-1` = standby) |
 | Force reduced motion | `?motion=reduced` |
+| Pin the rendering tier | `?quality=high` · `balanced` · `mobile` |
+| Clicker in mouse mode | `&click=1` (primary click = next, right click = back) |
 | Show the camera-safe outline | `?safe=show` (always shown in rehearsal) |
 
-Why its own origin: the PWA service worker (scope `./` of the app) would cache pitch files
-cache-first if the pitch ran under the app's origin in a browser that has the app installed.
-Serving `pitch/` directly on port 4173 avoids that entirely.
+`live` and `recording` are identical clean stages: no overlay, no notes, no timer, no labels, no
+diagnostics; the cursor hides after 1.5 s; T, N, H and E do nothing.
 
 Opening `index.html` via `file://` works as an emergency fallback, but Chrome blocks local fonts
-there (CORS), so Inter falls back to a system font. Use the local server for recording.
+there (CORS), so Inter falls back to a system font. Use the local server.
 
-## 2. Controls
+## 2. Controls (one mental model)
 
-| Key | Action |
+**Forward = exactly one beat forward. Back = exactly one beat back.** No ordinary key skips a scene
+or a chapter. A scene changes only after its last beat (forward) or before its first beat (back).
+
+| Input | Action |
 |---|---|
-| Space | next beat; after the last beat, next scene |
-| Shift + Space | previous beat (settled, no animation) |
-| → / ← (also PageDown / PageUp) | next scene / previous scene (its settled final state) |
+| **Weiter:** Space · Enter · → · ↓ · PageDown · MediaTrackNext | next beat |
+| **Zurück:** Shift+Space · Backspace · ← · ↑ · PageUp · MediaTrackPrevious | previous beat (settled, no animation) |
+| Touch (review on a phone/tablet) | tap the right 60 % = next, the left 40 % = back |
+| Mouse | ignored unless `&click=1` |
 | R | restart the current scene |
 | F | fullscreen on/off |
 | P | pause / resume every animation (timeline, canvas, CSS) |
 | T | rehearsal timer overlay (Shift + T resets the timer) |
-| N | speaker notes |
-| H | controls help |
-| E | evidence appendix (sources and limitations; never part of the recording) |
+| N / H / E | speaker notes / controls help / evidence appendix (rehearsal and review only) |
 | Esc | close overlays, then leave fullscreen |
 
-Auto-repeat is ignored and a short input lock (420 ms per beat, 700 ms per scene) prevents
-accidental double advancement. If you press Space while a beat's sub-sequence is still running,
-that beat settles instantly and the next one starts cleanly. In recording mode T, N, H and E do
-nothing, so nothing can be revealed by accident. On touch devices (review only), tap the right
-60 % for the next beat and the left 40 % for the previous one.
+Double-activation protection: auto-repeat never navigates (holding a button cannot rush the pitch),
+a second keydown of the same key without a keyup within 500 ms counts as held, and any two
+navigation inputs closer than **260 ms** (keyboard, touch, click in any mix) count as one press.
+If a beat is still animating when the next press arrives, it settles to its exact final state and
+the next beat starts cleanly. Browser defaults are blocked on stage: no scrolling, no Backspace
+history navigation, no focused-button activation, no Tab focus movement, no F5 reload (the
+„start slideshow" button of many clickers), no Alt/Cmd + ←/→ history, no text selection, drag,
+long-press callout, double-tap zoom or pull-to-refresh.
 
-## 3. The seven scenes
+## 3. The seven scenes · 21 presses
 
-| # | Scene | Beats (Space) | Target end | Content |
+| # | Scene | Presses (beats) | Target end | Content |
 |---|---|---|---|---|
-| 1 | Hook | standby → plan → drift → reveal | 0:35 | 18-step AI plan assembles, separates out of sequence, a calendar fragment fails to connect, a notification crosses the route, the route breaks. „Ein Plan ist noch kein Fortschritt." PLANUNG \| UMSETZUNG, astronaut at the gap. |
-| 2 | Problem | stat → fragments | 1:05 | 44 % (JIM-Studie 2025), ten learner markers (4 full + the fifth 40 % filled) hit by a phone-shaped interruption; four disconnected tool fragments. |
-| 3 | Why now · thesis | stat → converge → thesis | 1:30 | 46,5 % / 81 % (CHE DatenCHECK 9/2026); the fragments become Mission, goal waypoint and next step, the timer ring becomes the orbit, a compact Core forms. „Focus Mode+ verbindet Planung und Umsetzung." |
-| 4 | Product demo | create → generate → route → next → protect → launch → active → result | 2:40 | See section 4. |
-| 5 | Progress · validation | route → built → prove | 3:30 | Schulprojekt → PWA → AI Missions → Android Foundation → Pilot (outlined); GEBAUT vs. NOCH ZU BEWEISEN; validation values or neutral copy. |
-| 6 | Market · model | segment → compare → model | 4:10 | 2,9 Mio. (Destatis) as broad context only, first target group; separated category domains vs. the connected workflow; Free / Pro with three labelled price hypotheses. |
-| 7 | Pilot · CTA | pilot → measure → close | 4:45 | Core as portal around the QR slot; 20 Android-Testnutzer, 14 Tage; measurement route; internal targets; „Nicht die nächsten Features. Die ersten echten Nutzer." |
+| 1 | Hook | standby → plan → drift → reveal (3) | 0:35 | 18-step AI plan assembles, separates out of sequence, a calendar fragment fails to connect, a notification crosses the route, the route breaks. „Ein Plan ist noch kein Fortschritt." PLANUNG \| UMSETZUNG, astronaut at the gap. |
+| 2 | Problem | stat (**1**) | 1:04 | **One press**: 44 % (JIM-Studie 2025) with label and source, ten learner markers hit by a phone-shaped interruption, and in the same sequence the four disconnected tool fragments (KI-Chat, Kalender, To-do, Fokus-Timer), broken links and „Vier Werkzeuge. Kein gemeinsamer Plan." (≈ 3 s). |
+| 3 | Why now · thesis | stat → thesis (**2**) | 1:28 | Press 1: 46,5 % daily and 81 % weekly with the full CHE label, source and limitation. Press 2, one synchronized sequence (≈ 2.7 s): the fragments become Mission, goal and next step, the timer ring becomes the orbit Ziel → Mission → Fokus → Feedback → Anpassung, a compact Core forms, and on the left „Focus Mode+ verbindet Planung und Umsetzung." with the compact source line. |
+| 4 | Product demo | create → generate → route → next → protect → launch → active → result (8) | 2:38 | See section 4. |
+| 5 | Progress · validation | route → built → prove (3) | 3:28 | Schulprojekt → PWA → AI Missions → Android Foundation → Pilot (outlined); GEBAUT vs. NOCH ZU BEWEISEN; validation values or neutral copy. |
+| 6 | Market · model | segment → compare → model (3) | 4:08 | 2,9 Mio. (Destatis) as broad context only, first target group; separated category domains vs. the connected workflow; Free / Pro with three labelled price hypotheses. |
+| 7 | Final CTA | close (**1**) | 4:24 | **One press**: dark stage, the Cosmic Core forms as the portal, „Nächster Schritt · Android-Pilot", „Nicht die nächsten Features. / Die ersten echten Nutzer.", the astronaut floats in (≈ 3 s, automatic). No QR, no pilot percentages, no user count, no pilot duration. |
 
-Scene 1 loads in **standby** (cream stage, wordmark, astronaut): start the recording, introduce
-yourself, then press Space. Total target 4:40–4:50 (rehearsal markers 0:35, 1:05, 1:30, 2:40,
-3:30, 4:10, 4:45). Scenes never advance automatically.
+Scene 1 loads in **standby** (cream stage, wordmark, astronaut): introduce yourself, then press
+forward. Total target ≈ 4:24 (rehearsal markers 0:35, 1:04, 1:28, 2:38, 3:28, 4:08, 4:24), at
+least 30 s of safety below 5:00. Scenes never advance automatically.
 
 ## 4. Product demo (scene 4)
 
@@ -95,152 +108,201 @@ yourself, then press Space. Total target 4:40–4:50 (rehearsal markers 0:35, 1:
 
 All demo data are fixtures inside the scene file. No API, no AI, no storage, no network.
 
-## 5. Content configuration (single file)
+## 5. Reliability model
 
-`data/pitch-content.js` holds every research, validation, business-model and QR value. Scenes read
-only from it.
+- **One state authority** (`engine/presentation-controller.js`): scene index, beat index,
+  transition generation, paused, started. Input, overlays, URL handling and recovery only read
+  `snapshot()` and call `next()` / `prev()`.
+- **Generation guard**: every navigation increments a generation; scheduled steps and tweens of an
+  abandoned beat can never touch the screen.
+- **Backward = reconstruction**, never frame-by-frame reversal: timeline cancelled, sub-step classes
+  cleared and rebuilt (`steps` per scene), canvases re-set, stable final state of the target beat.
+- **Settle before advance**: a running beat (timeline jobs or CSS transitions) is brought to its
+  final state before the next beat starts, also before a scene is left forward.
+- **Hidden tab**: a running beat is settled when the tab hides; the clock resyncs when it returns.
+- **Recovery** (`engine/recovery.js`, `sessionStorage` only): a reload in live, recording or
+  rehearsal mode restores the last beat in its settled state; a fresh open starts at the standby;
+  `resume=1` restores on any open; `reset=1` clears (and is removed from the address bar so a later
+  accidental reload restores instead of wiping). State older than 6 h is ignored; pause is never
+  restored. Rehearsal shows the recovery state and offers „Präsentation von Anfang starten".
+
+## 6. Performance and quality tiers
+
+`engine/quality.js` changes only decorative cost, never content, timing, beats or controls.
+
+| Tier | When | Canvas backing cap | Dust particles | Core redraw |
+|---|---|---|---|---|
+| Desktop High | default on laptops/desktops (MacBook stage) | 2× (small scene-3 Core 2×) | 100 % | every frame |
+| Balanced | device reports ≤ 2 GB memory, or one step down | 1.5× | 80 % | every frame |
+| Mobile Safe | touch-first device (coarse pointer, no hover), or two steps down | 1× (small Core 1.5×) | 55 % | ≤ ~30 fps |
+
+- Canvas backing = the device pixels the canvas really covers (stage scale × devicePixelRatio),
+  capped by the tier, never below 0.5×, quantized to 0.25 steps (a mobile URL bar never
+  re-allocates a canvas). A phone in portrait gets a 1440 × 810 Core canvas instead of 1920 × 1080.
+- Sustained slow frames (> 40 ms average over 2 s while a canvas loop runs) step the tier down once
+  per 6 s; it never steps up during a run; a new resolution applies at the next scene entry.
+  `?quality=…` pins a tier. Only `pointer`/`hover` media queries and `navigator.deviceMemory` are
+  read; nothing is stored or sent.
+- Only the active scene runs anything. On unmount a scene's timeline scope and loops are cancelled
+  and its large canvas buffers are released; the baked sphere sprites and the low-resolution
+  deep-field haze stay cached. They are baked once on the standby screen, so a scene entry during the
+  pitch only allocates and draws (no long task inside a crossfade).
+- Assets: the current and next scene's images are decoded ahead of their beats; 2.5 s after the start
+  the few later files are fetched without decoding, so a dropped connection on a hosted URL cannot
+  blank a beat. Review screenshots are never loaded at runtime.
+
+## 7. PDF fallback (`?mode=pdf`)
+
+One settled representative state per scene, one 16:9 page each (Hook final, Problem complete,
+Thesis complete, Demo active Focus in the Cosmic Core, Progress, Market, Final CTA). No controls,
+camera outline, overlays or animation. Export in Chrome: open `?mode=pdf` → ⌘P → Ziel „Als PDF
+speichern" → Ränder „Keine" → „Hintergrundgrafiken" an → Speichern. The page size (1920 × 1080 CSS
+px) comes from the stylesheet. The same export without a dialog: `node tools/export-pdf.js`
+(writes `review/pdf/focus-mode-pitch-fallback.pdf`; a copy generated from this version is in the
+repository). The HTML presentation stays the primary experience.
+
+## 8. Content configuration (single file)
+
+`data/pitch-content.js` holds every research, validation, business-model and closing value. Scenes
+read only from it.
 
 - Research: `problemStatistic*`, `aiDaily*`, `aiWeekly*`, `aiStatistic*`, `addressableSegment*`.
 - Validation: `interviewCount`, `pilotSignups`, `validationQuote`, `validationQuoteAuthor`.
 - Model: `freeDefinition`, `proDefinition`, `priceHypotheses`, `priceHypothesesUnit`.
-- Pilot: `pilotSize`, `pilotDuration`, `pilotRoute`, `activationTarget`, `threeSessionTarget`,
-  `daySevenTarget`, `followUpInterviews`.
 - Progress: `progressRoute`, `built.pwa`, `built.android`, `buildFact`, `toProve`.
-- QR: `qrAsset`; camera area: `cameraSafeArea`.
+- Final CTA: `closingKicker`, `closingLineA`, `closingLineB`. There is deliberately no QR, no pilot
+  size, no pilot duration and no pilot target in the content file or on stage.
+- Camera area: `cameraSafeArea`.
 
 **Placeholders.** A value written as `[TOKEN]` is unresolved and never rendered in any mode. While
 `interviewCount`, `pilotSignups` and `validationQuote` are unresolved, scene 5 shows the neutral
-copy „Pilot vorbereitet" and „Messbare Hypothesen definiert". Replace a token with a real value
-(only values that were actually collected) and the strip shows it instead; the layout collapses
-cleanly for any combination. Rehearsal mode lists every unresolved token.
+copy „Pilot vorbereitet" and „Messbare Hypothesen definiert". Rehearsal mode lists every unresolved
+token.
 
-## 6. QR code (one file)
-
-The stage always shows **`pitch/assets/pilot-qr.svg`** in a fixed 300 × 300 px slot (on the
-1920 × 1080 stage) on a cream plate. The repository ships `pilot-qr.svg` as a copy of
-`pilot-qr-placeholder.svg`: a non-scannable placeholder („QR · Pilot-Link folgt") that encodes
-nothing.
-
-To go live:
-
-1. Create the final QR as a **square SVG with its own quiet zone** (dark modules on white),
-   pointing to the final pilot link.
-2. Overwrite `pitch/assets/pilot-qr.svg` with it. Keep the file name.
-3. Reload. Nothing else changes (HTML, CSS, JS, layout, motion and timing stay the same).
-4. Rehearsal mode reports „eigener QR eingesetzt – vor der Aufnahme scannen". Scan it from the
-   screen before recording.
-
-A PNG works too: save it as `pitch/assets/pilot-qr.png` and change the single `qrAsset` line in
-`data/pitch-content.js`. `pilot-qr-placeholder.svg` stays as the backup.
-
-## 7. Speaker notes and sources
+## 9. Speaker notes and sources
 
 - `data/speaker-notes.js` – concise German notes per beat: spoken line, key sentence, limitation,
-  source reminder, pronunciation and the scene's target end time (≈ 520 spoken words; per scene: 60 · 48 · 56 · 132 · 85 · 76 · 60).
+  source reminder, pronunciation and the scene's target end time (≈ 477 spoken words; per scene:
+  60 · 48 · 56 · 132 · 85 · 76 · 20). Cues match the presses: scene 2 one press, scene 3 two,
+  scene 7 one.
 - `data/sources.js` – source registry with population, sample, meaning and limitations of each
-  approved figure. Compact source lines sit next to each claim on stage; the full registry is the
-  evidence appendix (key E, rehearsal and review only).
+  approved figure; the evidence appendix (key E, rehearsal and review only).
 
 Approved evidence used: JIM-Studie 2025 (44 %, 12–19 Jahre, n = 1.200, Selbstauskunft);
 CHE DatenCHECK 9/2026 (46,5 % daily, 81 % at least weekly, 28.584 gültige Angaben, mainly economics,
 law and related fields); Destatis Wintersemester 2024/25 (2,9 Mio. Studierende, broad segment
 only). No revenue projection, MRR scenario or conversion assumption is used anywhere.
 
-## 8. Recording checklist
+## 10. Live safety checklist
+
+**Before leaving home**
+- local offline copy available (this folder + `python3`);
+- public URL available (if deployed);
+- PDF fallback available (exported per section 7, on the desktop);
+- MacBook charged; charger packed; clicker battery checked;
+- Screen Mirroring prompts and notifications disabled; Do Not Disturb enabled;
+- browser updated;
+- presentation tested offline (`?mode=live` from the local server, Wi-Fi off).
+
+**At the venue**
+- connect the projector; confirm 16:9 scaling (mirror or extend, letterbox colour follows the scene);
+- open `?mode=rehearsal&clickerTest=1`; press every clicker button once; verify forward and back;
+- open `?mode=live&reset=1`; enter fullscreen (F);
+- keep the PDF open in another desktop or window; keep the local server running;
+- close unrelated applications.
+
+**Emergency**
+- `R` restarts the current scene;
+- reload (⌘R) restores the last completed beat (`?mode=live&resume=1` also works in a new tab);
+- `?mode=live&reset=1` starts from scene 1;
+- the PDF remains the final fallback.
+
+## 11. Recording checklist
 
 1. Close other apps, turn on Do Not Disturb, hide the bookmarks bar.
-2. Start the server (section 1). Load `?mode=rehearsal` once and run through; check the QR status.
-3. Open `http://localhost:4173/?mode=recording` in Chrome or Edge at 100 % zoom; press **F**.
+2. Start the server (section 1). Load `?mode=rehearsal` once and run through.
+3. Open `http://localhost:4173/?mode=recording&reset=1` in Chrome or Edge at 100 % zoom; press **F**.
 4. Screen 1920 × 1080 (1366 × 768 also works; the stage scales and letterboxes in the scene's
    background colour).
 5. Camera bubble: **top right**. The stage keeps a 320 × 220 px area there free of headlines,
-   statistics, sources, the QR code, demo actions and the CTA. Size the bubble to fit that corner.
-6. The cursor hides after 1.5 s without movement. Press Space to start after your introduction.
+   statistics, sources, demo actions and the CTA.
+6. The cursor hides after 1.5 s without movement. Press forward to start after your introduction.
 
-**Offline:** once the page has loaded from the local server, you can disconnect from the internet;
-nothing is fetched during playback.
+## 12. Hosting (GitHub Pages)
 
-## 9. GitHub Pages
+The pitch is a plain static folder with relative paths, so GitHub Pages can serve it from this
+repository as a review/backup URL. Offline use always needs the local server or a local copy: a
+hosted URL cannot be reloaded without internet.
 
-The pitch is a plain static folder with relative paths, so it can be served from GitHub Pages as a
-review/backup experience. It is not deployed by this branch.
-
-- **Same repository:** once `pitch/` is on the branch GitHub Pages publishes, it is served at
-  `https://<user>.github.io/<repository>/pitch/` (e.g. `…/pitch/?mode=recording`). This only adds
-  a folder; the app at the root and its service worker are unchanged, and the pitch is not in the
-  app's precache.
-  *Caveat:* in a browser where the app is installed, the app's service worker (scope = site root)
-  also controls `/pitch/` and runtime-caches its static files cache-first. A replaced QR may then
-  show the old file until that cache is cleared. For recording, use the local server; for a
-  shareable link, prefer the separate option below or open the link in a private window.
-- **Separate site (no interaction with the app):** push the contents of `pitch/` to the root of a
-  separate repository or a dedicated Pages branch and enable Pages there.
-
-## 10. Review and QA
+## 13. Review and QA
 
 ```bash
-node pitch/tools/review.js          # screenshots + contact sheet + checks into pitch/review/
-node pitch/tools/review.js --quick  # checks only
+node tools/live-test.js          # clicker matrix, back navigation, determinism, recovery, stress → review/live-test-report.json
+node tools/live-test.js --quick  # same without the long stress block
+node tools/review.js             # screenshots + contact sheet + stage audits → review/
+node tools/review.js --quick     # audits only
+node tools/perf.js               # frame pacing per segment, long tasks, heap → review/performance-report.json
+node tools/export-pdf.js         # PDF fallback → review/pdf/focus-mode-pitch-fallback.pdf
 ```
 
-Requires Node and Playwright with Chromium. It serves `pitch/` on its own port, captures every
-scene's opening, strongest and ending state at 1920 × 1080 (recording mode), ending states at
-1366 × 768, every scene with reduced motion, rehearsal/recording/mobile samples, and builds
-`review/contact-sheet.jpg`. Checks: console errors, failed or non-local requests, raw placeholder
-tokens on stage, visible text in the camera-safe area, visible text outside the stage, JS loops or
-CSS animations left running in hidden scenes, overlays in recording mode, cursor hiding, pause.
+Requires Node and Playwright with Chromium. Every tool serves this folder on 127.0.0.1 and never
+contacts another host. `review/contact-sheet.jpg` shows every scene state at 1920 × 1080 plus
+1366 × 768, reduced motion, rehearsal/clicker overlays, mobile (844 × 390 @3×) and all PDF pages.
 
-## 11. Assets and provenance
+## 14. Assets and provenance
 
 | Asset | Source |
 |---|---|
-| `assets/operator/orbit-standing.png` | The approved standing astronaut. Background keyed out by a flood fill from the image border (only the flat background colour), 2 × 2 area average, 1-bit alpha, palette snap. Not redrawn, not split, no new poses. Original: `assets/operator/source/orbit-standing-source.jpg`; details in `orbit-standing.json`. Rendered with `image-rendering: pixelated` at exact 1/3 or 1/2 size. Animation: whole-sprite translation (2–4 px), up to 1.5° rotation, opacity, shadow and light only. To replace it, overwrite the PNG; any size works, the CSS sets the box. |
+| `assets/operator/orbit-standing.png` | The approved standing astronaut. Background keyed out by a flood fill from the image border (only the flat background colour), 2 × 2 area average, 1-bit alpha, palette snap. Not redrawn, not split, no new poses. Original: `assets/operator/source/orbit-standing-source.jpg`; details in `orbit-standing.json`. Rendered with `image-rendering: pixelated` at exact 1/3 or 1/2 size. Animation: whole-sprite translation (2–4 px), up to 1.5° rotation, opacity, shadow and light only. |
 | `assets/operator/mission-operator-*.png`, `.json` | Copied from the PWA (`assets/operator/`), frames from the approved source video. |
 | `assets/fonts/inter/` | Inter variable (latin, latin-ext), copied from the PWA. SIL Open Font License (`LICENSE.txt`). |
 | `components/icons.js` | Icon geometry extracted from the PWA's vendored Lucide build. ISC (`components/LICENSE-lucide.txt`). |
-| `components/focus-core.js` | Pitch-only port of the PWA Cosmic Core model (`src/core/cosmic-core.js`): seeded noise, lit sphere with the timer readability hollow, atmosphere, the five asymmetric orbits with front/rear depth, dust, inner stars, deep field; plus inflow, seed, growth and contraction parameters. |
+| `components/focus-core.js` | Pitch-only port of the PWA Cosmic Core model: seeded noise, lit sphere with the timer readability hollow, atmosphere, the five asymmetric orbits with front/rear depth, dust, inner stars, deep field; plus inflow, seed, growth and contraction parameters; layout caching, buffer release, frame pacing and particle share for the quality tiers. |
 
 Visual tokens (`styles/tokens.css`) are copied from the PWA: cream `#F6F1E7`, surface `#FCF9F4`,
 graphite `#1D1A17`, violet `#6D28D9`, aubergine `#25162B`, green `#16A34A`, the Mission identity
 themes, the dial gradient and the Focus-screen space gradient.
 
-## 12. Structure
+## 15. Structure
 
 ```
-pitch/
 ├── index.html              stage, seven scene sections, ordered classic scripts
-├── pitch.js                bootstrap (waits for the local font)
+├── pitch.js                bootstrap (font, recovery decision, start)
 ├── data/                   pitch-content.js · speaker-notes.js · sources.js
-├── engine/                 timeline.js (single pausable clock) · presentation-controller.js ·
-│                           modes.js · rehearsal.js · keyboard.js
+├── engine/                 timeline.js (single pausable clock) · modes.js · quality.js ·
+│                           presentation-controller.js · recovery.js · rehearsal.js · input.js
 ├── components/             dom.js · icons.js · product.js (replicas) · focus-core.js · operator.js
 ├── scenes/                 scene-01-hook.js … scene-07-pilot.js
-├── styles/                 tokens.css · engine.css · components.css · scenes.css
-├── assets/                 fonts/ · operator/ · pilot-qr.svg · pilot-qr-placeholder.svg
-├── tools/review.js         deterministic review walkthrough
-└── review/                 screenshots and contact sheet
+├── styles/                 tokens.css · engine.css (incl. PDF print) · components.css · scenes.css
+├── assets/                 fonts/ · operator/
+├── docs/                   clicker-and-live-presentation.md
+├── tools/                  serve.js · live-test.js · review.js · perf.js
+└── review/                 screenshots, PDF pages, contact sheet, test and performance reports
 ```
 
 No build step, no framework, no package.json, no CDN. Motion: one rAF timeline (play time stops
 while paused), CSS transitions driven by cumulative beat classes, Canvas only for the Core.
 
-## 13. Troubleshooting
+## 16. Troubleshooting
 
 | Symptom | Fix |
 |---|---|
 | Wrong font / blocky layout | You opened `file://`. Use the local server. |
-| Old QR shows after replacing it | Same-origin app service worker cache (section 9): use the local server or a private window. |
-| Sequence looks half-finished | You pressed Space mid-sequence: the beat settled. Press R to replay the scene. |
-| Everything frozen | Animation is paused: press P (rehearsal shows „Pausiert"). |
-| Overlays don't open | Recording mode disables them; use `?mode=rehearsal`. |
-| Choppy Core on a weak laptop | Close other tabs, use Chrome/Edge with hardware acceleration on, record at 1920 × 1080 with 100 % zoom. |
+| A press does nothing | Pressed within 260 ms of the previous press (counted as one). Press again. |
+| Clicker does nothing at all | Run `?mode=rehearsal&clickerTest=1` and read what the clicker sends. Mouse-mode clickers need `&click=1`. |
+| Fullscreen left by itself | The clicker's „stop slideshow" button sends Esc; browsers always leave fullscreen on Esc. Press F again. |
+| Sequence looks half-finished | Impossible by design (beats settle); press R to replay the scene. |
+| Everything frozen | Animation is paused: press P (rehearsal shows „Pausiert"); any forward press also resumes. |
+| Overlays don't open | Live and recording disable them; use `?mode=rehearsal`. |
+| Started at the wrong place after reload | Expected: reload restores. `?mode=live&reset=1` starts at scene 1. |
+| Choppy Core on a weak laptop | Close other tabs, Chrome/Edge/Safari with hardware acceleration; `?quality=balanced` pins a lighter tier. |
 
-## 14. Honest limitations
+## 17. Honest limitations
 
 - The demo is a deterministic replica with fixtures; it shows the product flow, not a live run.
 - Android app selection is implemented; the protective effect has not been validated on physical
-  devices (see `android/docs/device-smoke-test.md`). The pitch says so.
-- Frame timing was measured in a headless, software-rendered Chromium (≈ 60 fps for the Core,
-  launch average ≈ 24 ms per frame). It has not been measured on a physical Windows laptop.
-- Validation values and the real QR code are not supplied yet; the stage shows neutral copy and a
-  non-scannable placeholder.
+  devices. The pitch says so.
+- All automated timing, stress and clicker tests ran in headless Chromium (software rendering) with
+  synthetic key events. They were **not** run on a MacBook, on Safari, on a real phone or with the
+  real clicker. The physical clicker must be checked with the diagnostic mode before going on stage.
+- Validation values are not supplied yet; the stage shows neutral copy.

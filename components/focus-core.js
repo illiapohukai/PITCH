@@ -12,6 +12,13 @@
  * contraction into a Mission progress node. Scene 7 reuses the same core as the pilot portal.
  *
  * The timer is never drawn here: it stays real HTML text above the canvas.
+ *
+ * Memory and cost (see engine/quality.js): layout() re-allocates a canvas only when its size or
+ * backing ratio actually changes and re-bakes the sphere sprites only when radius, ratio or the
+ * digits zone change; release() frees the large canvas buffers when a scene unmounts (the small
+ * sprites stay cached); tick() is the loop entry point and follows the tier's frame pacing; the
+ * tier's particle share thins decorative dust only (a fixed low-discrepancy subset, so the look
+ * stays stable).
  */
 (function (global) {
   'use strict';
@@ -229,11 +236,10 @@
     return sprites;
   }
 
-  /* Static deep field: haze, a faint dust band and distant stars (PWA bakeBackdrop). */
-  function bakeBackdrop(canvas, L, dots, noise) {
-    const ctx = canvas.getContext('2d');
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  /* Static deep field: haze, a faint dust band and distant stars (PWA bakeBackdrop). The haze is
+     the expensive part (noise per pixel) and does not depend on the backing ratio, so it is baked
+     once at low resolution and cached; drawing the backdrop is then one scaled image plus stars. */
+  function bakeHaze(L, noise) {
     const hw = Math.max(24, Math.round(L.w / 5)), hh = Math.max(24, Math.round(L.h / 5));
     const haze = createCanvas(hw, hh), hctx = haze.getContext('2d'), img = hctx.createImageData(hw, hh), d = img.data;
     const lobe = [150 + (ACCENT[0] - 150) * 0.42, 100 + (ACCENT[1] - 100) * 0.42, 250 + (ACCENT[2] - 250) * 0.42];
@@ -254,9 +260,14 @@
       d[idx + 3] = 255 * clamp01(total);
     }
     hctx.putImageData(img, 0, 0);
+    return haze;
+  }
+  function bakeBackdrop(canvas, L, dots, haze) {
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(haze, 0, 0, canvas.width, canvas.height);
-    releaseCanvas(haze);
     ctx.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
     const rnd = mulberry32(SEED ^ 0x51ab), ring = L.R * 1.04;
     function star(x, y, r, a, ci) {
@@ -302,7 +313,7 @@
         r: (bright ? 1.25 + rnd() * 0.65 : 0.42 + rnd() * 0.74) * cfg.size,
         a: (bright ? 0.76 + rnd() * 0.24 : 0.24 + rnd() * 0.58) * cfg.alpha,
         tw: rnd() * TAU, tws: 0.5 + rnd() * 1.3, ci: bright ? (rnd() < 0.5 ? 0 : 1) : pickColor(rnd, cfg.accent || 0.1),
-        fd: rnd() * 0.35
+        fd: rnd() * 0.35, q: (i * 0.6180339887) % 1
       });
     }
     return list;
@@ -315,7 +326,8 @@
       list.push({
         a0: rnd() * TAU, r0: 0.94 + rnd() * 0.16, turn: (0.9 + rnd() * 1.6) * (rnd() < 0.84 ? 1 : -1),
         d: Math.pow(rnd(), 1.3) * 0.5, len: 0.42 + rnd() * 0.2,
-        r: 0.8 + rnd() * 1.2, a: 0.55 + rnd() * 0.45, ci: rnd() < 0.55 ? 4 : (rnd() < 0.6 ? 3 : 5), trail: rnd() < 0.55
+        r: 0.8 + rnd() * 1.2, a: 0.55 + rnd() * 0.45, ci: rnd() < 0.55 ? 4 : (rnd() < 0.6 ? 3 : 5), trail: rnd() < 0.55,
+        q: (i * 0.6180339887) % 1
       });
     }
     return list;
@@ -352,6 +364,13 @@
 
     const L = { w: 0, h: 0, dpr: 1, cx: 0, cy: 0, R: 100, cam: 560, zone: null, unit: 1 };
     let sprites = null;
+    let spriteKey = '';
+    let haze = null;
+    let hazeKey = '';
+    let layoutKey = '';
+    let released = true;
+    let lastTick = -1;
+    const stats = { layouts: 0, bakes: 0, hazes: 0, backdrops: 0, skipped: 0, releases: 0, prewarms: 0 };
     let zoneRel = { cx: 0, cy: 0, rx: 0.72, ry: 0.42 };
 
     // Every visual state is one of these parameters (scenes tween them on the timeline).
@@ -362,27 +381,82 @@
     };
 
     function layout(opts) {
+      const dpr = Math.max(0.5, Math.min(2, opts.dpr || 1));
+      const z = opts.zone;
+      const zk = z ? [z.x0, z.y0, z.x1, z.y1].map(function (v) { return Math.round(v); }).join(',') : '-';
+      const key = [opts.w, opts.h, dpr, opts.cx, opts.cy, opts.R, zk].join('|');
+      // Same geometry and buffers still allocated: nothing to do (no re-allocation, no re-bake).
+      if (key === layoutKey && !released) { stats.skipped += 1; return false; }
+      stats.layouts += 1;
       L.w = opts.w; L.h = opts.h;
-      L.dpr = Math.max(1, Math.min(2, opts.dpr || 1));
+      L.dpr = dpr;
       L.cx = opts.cx; L.cy = opts.cy; L.R = opts.R; L.cam = L.R * CAMERA;
       L.unit = Math.max(1, Math.min(2.4, L.R / 112));
-      if (opts.zone) {
-        const z = opts.zone;
-        zoneRel = { cx: ((z.x0 + z.x1) / 2 - L.cx) / L.R, cy: ((z.y0 + z.y1) / 2 - L.cy) / L.R, rx: (z.x1 - z.x0) / 2 / L.R, ry: (z.y1 - z.y0) / 2 / L.R };
-        L.zone = { x0: z.x0 - 14, y0: z.y0 - 8, x1: z.x1 + 14, y1: z.y1 + 10 };
-      } else L.zone = null;
-      canvas.width = Math.round(L.w * L.dpr); canvas.height = Math.round(L.h * L.dpr);
-      if (sprites) { releaseCanvas(sprites.core); releaseCanvas(sprites.dark); releaseCanvas(sprites.halo); }
-      sprites = bakeCore(L.R, L.dpr, noise, zoneRel);
+      zoneRel = relZone(z, L.cx, L.cy, L.R);
+      L.zone = z ? { x0: z.x0 - 14, y0: z.y0 - 8, x1: z.x1 + 14, y1: z.y1 + 10 } : null;
+      const cw = Math.round(L.w * L.dpr), ch = Math.round(L.h * L.dpr);
+      if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+      ensureSprites(L.R, L.dpr, zoneRel);
       if (backdrop) {
-        backdrop.width = Math.round(L.w * L.dpr); backdrop.height = Math.round(L.h * L.dpr);
-        bakeBackdrop(backdrop, L, dots, noise);
+        ensureHaze(L);
+        backdrop.width = cw; backdrop.height = ch; // (re)setting the size also clears it
+        bakeBackdrop(backdrop, L, dots, haze);
+        stats.backdrops += 1;
       }
+      layoutKey = key;
+      released = false;
+      lastTick = -1;
       orbits.forEach(function (o) {
         const def = o.def, roll = def.roll * Math.PI / 180;
         o.a = def.radius * L.R; o.sinI = def.incline; o.cosI = Math.sqrt(1 - def.incline * def.incline);
         o.cosR = Math.cos(roll); o.sinR = Math.sin(roll);
       });
+      return true;
+    }
+
+    /* Free the large buffers (canvas and backdrop) while the scene is unmounted. The baked sphere
+       sprites stay cached; the next layout() re-allocates and redraws. */
+    function release() {
+      if (released) return;
+      canvas.width = 0; canvas.height = 0;
+      if (backdrop) { backdrop.width = 0; backdrop.height = 0; }
+      released = true;
+      layoutKey = '';
+      lastTick = -1;
+      stats.releases += 1;
+    }
+
+    function relZone(z, cx, cy, R) {
+      return z ? { cx: ((z.x0 + z.x1) / 2 - cx) / R, cy: ((z.y0 + z.y1) / 2 - cy) / R, rx: (z.x1 - z.x0) / 2 / R, ry: (z.y1 - z.y0) / 2 / R } : { cx: 0, cy: 0, rx: 0.72, ry: 0.42 };
+    }
+    function ensureSprites(R, dpr, zr) {
+      const sk = [R, dpr, zr.cx.toFixed(3), zr.cy.toFixed(3), zr.rx.toFixed(3), zr.ry.toFixed(3)].join('|');
+      if (sprites && sk === spriteKey) return false;
+      if (sprites) { releaseCanvas(sprites.core); releaseCanvas(sprites.dark); releaseCanvas(sprites.halo); }
+      sprites = bakeCore(R, dpr, noise, zr);
+      spriteKey = sk;
+      stats.bakes += 1;
+      return true;
+    }
+    function ensureHaze(geo) {
+      const hk = [geo.w, geo.h, geo.cx, geo.cy, geo.R].join('|');
+      if (haze && hk === hazeKey) return false;
+      releaseCanvas(haze);
+      haze = bakeHaze(geo, noise);
+      hazeKey = hk;
+      stats.hazes += 1;
+      return true;
+    }
+
+    /* Bake the expensive, reusable parts (sphere sprites, deep-field haze) ahead of time, e.g. on
+       the standby screen, without allocating the large canvas buffers. layout() then only
+       allocates and draws. */
+    function prepare(opts) {
+      const dpr = Math.max(0.5, Math.min(2, opts.dpr || 1));
+      const baked = ensureSprites(opts.R, dpr, relZone(opts.zone, opts.cx, opts.cy, opts.R));
+      const hazed = backdrop ? ensureHaze({ w: opts.w, h: opts.h, cx: opts.cx, cy: opts.cy, R: opts.R }) : false;
+      stats.prewarms += 1;
+      return baked || hazed;
     }
 
     function zoneMask(x, y) {
@@ -483,6 +557,7 @@
     function drawDust(t, front) {
       const fade = fx.dust;
       if (fade < 0.01) return;
+      const share = Pitch.quality ? Pitch.quality.dust() : 1;
       for (let n = 0; n < orbits.length; n++) {
         const o = orbits[n], def = o.def, list = o.dust;
         const prog = smooth(def.form.at, def.form.at + def.form.span + 0.2, fx.orbit);
@@ -490,6 +565,7 @@
         const speed = def.dir * TAU / def.period;
         for (let i = 0; i < list.length; i++) {
           const p = list[i];
+          if (p.q >= share) continue;
           const emerge = smooth(p.fd, p.fd + 0.65, prog);
           if (emerge <= 0) continue;
           const theta = p.th + speed * p.sp * t + p.wa * Math.sin(p.ws * t + p.wp);
@@ -507,9 +583,11 @@
       const k = fx.inflow;
       if (k <= 0 || k >= 1) return;
       const Rd = L.R * (options.dialRatio || 1.22);
+      const share = Pitch.quality ? Pitch.quality.inflow() : 1;
       ctx.lineCap = 'round';
       for (let i = 0; i < inflow.length; i++) {
         const p = inflow[i];
+        if (p.q >= share) continue;
         const u = clamp01((k - p.d) / p.len);
         if (u <= 0 || u >= 1) continue;
         const e = easeInCubic(u);
@@ -581,6 +659,7 @@
 
     /* Draw one frame at play time tSec (seconds). */
     function render(tSec) {
+      if (released) return;
       const t = tSec * fx.tempo;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -603,15 +682,33 @@
       ctx.globalAlpha = 1;
     }
 
+    /* Loop entry point: follows the quality tier's frame pacing (Mobile Safe redraws the canvas at
+       up to ~30 fps; parameter tweens still update every frame). */
+    function tick(tSec) {
+      const iv = Pitch.quality ? Pitch.quality.frameMs() : 0;
+      if (iv > 0 && lastTick >= 0 && tSec >= lastTick && (tSec - lastTick) * 1000 < iv - 1) return;
+      lastTick = tSec;
+      render(tSec);
+    }
+
     function set(values) { for (const k in values) if (Object.prototype.hasOwnProperty.call(fx, k)) fx[k] = values[k]; }
     function get(k) { return fx[k]; }
 
     function dispose() {
-      if (sprites) { releaseCanvas(sprites.core); releaseCanvas(sprites.dark); releaseCanvas(sprites.halo); sprites = null; }
+      release();
+      if (sprites) { releaseCanvas(sprites.core); releaseCanvas(sprites.dark); releaseCanvas(sprites.halo); sprites = null; spriteKey = ''; }
+      releaseCanvas(haze); haze = null; hazeKey = '';
       releaseCanvas(dots); releaseCanvas(glow); releaseCanvas(cloud);
     }
 
-    return { layout: layout, render: render, set: set, get: get, fx: fx, dispose: dispose, L: L };
+    function memory() {
+      let px = canvas.width * canvas.height + (backdrop ? backdrop.width * backdrop.height : 0);
+      if (sprites) px += sprites.core.width * sprites.core.height + sprites.dark.width * sprites.dark.height + sprites.halo.width * sprites.halo.height;
+      if (haze) px += haze.width * haze.height;
+      return { bytes: px * 4, canvas: [canvas.width, canvas.height], backdrop: backdrop ? [backdrop.width, backdrop.height] : null, dpr: L.dpr, released: released, stats: Object.assign({}, stats) };
+    }
+
+    return { layout: layout, prepare: prepare, render: render, tick: tick, release: release, set: set, get: get, fx: fx, dispose: dispose, memory: memory, L: L };
   }
 
   Pitch.FocusCore = Object.freeze({ create: create });

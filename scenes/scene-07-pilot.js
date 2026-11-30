@@ -1,57 +1,44 @@
 /*
- * Scene 7 · Pilot and final CTA.
- * Beat pilot:   dark stage; the Cosmic Core forms as a portal around the QR slot; 20 Android-Testnutzer,
- *               14 Tage.
- * Beat measure: measurement route and internal pilot targets (labelled as internal, not benchmarks).
- * Beat close:   "Nicht die nächsten Features. Die ersten echten Nutzer." The astronaut floats in near
- *               the portal.
- * The QR is one file (PITCH_CONTENT.qrAsset) shown at 300 x 300; the placeholder is not scannable.
+ * Scene 7 · Final CTA. One presenter press reveals the complete closing composition; its short
+ * entry sequence (≈ 3 s) then plays on its own:
+ *   the dark stage, the Cosmic Core forming as the portal (orbits, dust, stars), the kicker
+ *   „Nächster Schritt · Android-Pilot", the closing statement
+ *   „Nicht die nächsten Features. / Die ersten echten Nutzer." and the astronaut floating in near
+ *   the portal.
+ * No QR code, no pilot percentages or interview targets, no fixed number of pilot places and no
+ * fixed pilot duration are shown.
  */
 (function (global) {
   'use strict';
 
-  const Pitch = global.Pitch, ui = Pitch.ui, esc = Pitch.dom.esc, icon = Pitch.icon, C = Pitch.content.data;
+  const Pitch = global.Pitch, ui = Pitch.ui, esc = Pitch.dom.esc, C = Pitch.content.data;
 
   const PORTAL = { x: 1400, y: 572, R: 236 };
 
   function build(ctx) {
-    const route = (C.pilotRoute || []).map(function (s, i) {
-      return '<li style="--i:' + i + '"><i></i><span>' + esc(s) + '</span></li>';
-    }).join('');
-    const targets = [
-      [C.activationTarget, C.activationLabel], [C.threeSessionTarget, C.threeSessionLabel],
-      [C.daySevenTarget, C.daySevenLabel], [C.followUpInterviews, C.followUpLabel]
-    ].map(function (t, i) { return '<div class="pl-t" style="--i:' + i + '"><b>' + esc(t[0]) + '</b><span>' + esc(t[1]) + '</span></div>'; }).join('');
-
     Pitch.dom.mount(ctx.root, [
       '<div class="pl-bg"></div>',
       '<canvas class="pl-backdrop"></canvas>',
       '<canvas class="pl-core"></canvas>',
-      '<div class="pl-qr"><img src="' + esc(C.qrAsset) + '" width="300" height="300" alt="QR-Code zum Pilot" draggable="false"></div>',
       '<span class="pl-astro-wrap">' + ui.astronaut('h146 pl-astro') + '</span>',
-      '<div class="pl-left on-dark">',
-      '  <div class="pl-a">' + ui.kicker('Nächster Schritt · Android-Pilot') +
-      '    <p class="pl-big"><b>' + esc(C.pilotSize) + '</b><span>' + esc(C.pilotSizeLabel) + '</span></p>' +
-      '    <p class="pl-big pl-dur"><b>' + esc(C.pilotDuration) + '</b></p></div>',
-      '  <div class="pl-m"><ol class="pl-route">' + route + '</ol><div class="pl-targets">' + targets + '</div>' +
-      '    <p class="pl-note">' + icon('flag') + esc(C.pilotTargetsLabel) + '</p></div>',
-      '</div>',
-      '<div class="pl-close on-dark"><h2 class="display pl-final"><span>Nicht die nächsten Features.</span><span class="pl-final-b">Die ersten echten Nutzer.</span></h2>' +
-        '<p class="pl-recap">' + esc(C.pilotSize + ' ' + C.pilotSizeLabel + ' · ' + C.pilotDuration + ' · ' + (C.qrCaption || '')) + '</p></div>'
+      '<div class="pl-close on-dark">' + ui.kicker(C.closingKicker || 'Nächster Schritt · Android-Pilot') +
+        '<h2 class="display pl-final"><span>' + esc(C.closingLineA || 'Nicht die nächsten Features.') + '</span>' +
+        '<span class="pl-final-b">' + esc(C.closingLineB || 'Die ersten echten Nutzer.') + '</span></h2></div>'
     ].join(''));
     ctx.core = Pitch.FocusCore.create(ctx.q('.pl-core'), ctx.q('.pl-backdrop'), { seed: 7, density: 0.85 });
   }
 
+  function coreOpts(ctx) { return { w: 1920, h: 1080, dpr: Pitch.quality.canvasDpr(ctx.stageScale()), cx: PORTAL.x, cy: PORTAL.y, R: PORTAL.R }; }
+
   function resize(ctx) {
-    const dpr = Math.min(2, Math.max(1, ctx.stageScale() * (global.devicePixelRatio || 1)));
-    ctx.core.layout({ w: 1920, h: 1080, dpr: dpr, cx: PORTAL.x, cy: PORTAL.y, R: PORTAL.R });
+    ctx.core.layout(coreOpts(ctx));
     ctx.core.render(Pitch.timeline.now() / 1000);
   }
 
   function run(ctx) {
     ctx.stopLoops();
     if (ctx.reduced()) { ctx.core.render(7.4); return; }
-    ctx.loop(function (time) { ctx.core.render(time / 1000); });
+    ctx.loop(function (time) { ctx.core.tick(time / 1000); });
   }
 
   const ON = { core: 1, g: 1, detail: 1, orbit: 1, dust: 1, stars: 1, seed: 0, alpha: 1, inflow: 0, tempo: 0.8 };
@@ -65,6 +52,7 @@
       ctx.tween({ delay: 1200, dur: 1700, ease: 'out', update: function (e) { ctx.core.set({ orbit: e, dust: e, stars: e }); } });
     } else {
       ctx.core.set(ON);
+      ctx.core.render(Pitch.timeline.now() / 1000);
       run(ctx);
     }
   }
@@ -76,10 +64,12 @@
   }
 
   Pitch.registerScene({
-    id: 'pilot', number: 7, title: 'Pilot · CTA', beats: ['pilot', 'measure', 'close'],
-    assets: ['./assets/operator/orbit-standing.png', C.qrAsset],
+    id: 'pilot', number: 7, title: 'Finaler Aufruf', beats: ['close'],
+    assets: ['./assets/operator/orbit-standing.png'],
+    cores: function (ctx) { return [ctx.core]; },
     tone: function () { return 'aubergine'; },
     build: build, apply: apply, reset: reset, resize: resize,
+    prewarm: function (ctx) { return ctx.core.prepare(coreOpts(ctx)); },
     exit: function (ctx) { ctx.stopLoops(); }
   });
 })(window);

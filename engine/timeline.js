@@ -5,6 +5,11 @@
  * Time is "play time": it stops while the presentation is paused, so pausing and resuming never
  * skips or doubles a step. Every job belongs to a scope (usually a scene id), and a scope can be
  * cancelled in one call when a scene restarts or exits. The loop sleeps when nothing is scheduled.
+ * There is exactly one requestAnimationFrame chain for the whole presentation.
+ *
+ * Hidden tab: rAF stops while the tab is hidden; when it becomes visible again the clock resyncs,
+ * so the hidden interval never lands as one big jump (the controller settles a running beat when
+ * the tab hides, see presentation-controller.js).
  */
 (function (global) {
   'use strict';
@@ -26,6 +31,7 @@
   let rafId = 0;
   let paused = false;
   let seq = 0;
+  let frames = 0;
   const jobs = []; // { id, scope, kind: 'step'|'tween'|'frame', ... }
 
   function now() { return playTime; }
@@ -43,13 +49,18 @@
   function tick(real) {
     rafId = 0;
     if (paused) return;
-    // Only a real stall (hidden tab, debugger) is clamped, so a sequence never jumps to its end.
-    const dt = Math.min(1000, Math.max(0, real - lastReal));
+    // Only a real stall (debugger, screenshot) is clamped, so a sequence never jumps to its end.
+    const raw = Math.max(0, real - lastReal);
+    const dt = Math.min(1000, raw);
     lastReal = real;
     playTime += dt;
+    frames += 1;
     inTick = true;
     try {
       const snapshot = jobs.slice();
+      let loops = 0;
+      for (let i = 0; i < snapshot.length; i++) if (snapshot[i].kind === 'frame') loops++;
+      if (loops && Pitch.quality) Pitch.quality.sample(raw, real);
       for (let i = 0; i < snapshot.length; i++) {
         const j = snapshot[i];
         if (j.dead) continue;
@@ -142,6 +153,11 @@
     return counts;
   }
 
+  /* Back from a hidden tab: count the next frame from now, not from before the tab was hidden. */
+  document.addEventListener('visibilitychange', function () {
+    lastReal = performance.now();
+  });
+
   Pitch.timeline = Object.freeze({
     EASE: EASE,
     now: now,
@@ -154,6 +170,7 @@
     pause: pause,
     resume: resume,
     isPaused: function () { return paused; },
-    debugCounts: debugCounts
+    debugCounts: debugCounts,
+    stats: function () { return { jobs: jobs.length, loopActive: Boolean(rafId) || inTick, frames: frames, playTime: playTime }; }
   });
 })(window);

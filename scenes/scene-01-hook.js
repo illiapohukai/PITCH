@@ -79,13 +79,13 @@
     ].join(''));
   }
 
-  const STEPS = ['n-in', 'n-out', 'r-break', 'c-in'];
+  const DRIFT = [[350, 'c-in'], [700, 'n-in'], [1900, 'r-break'], [2500, 'n-out']];
+  const STEPS = DRIFT.map(function (s) { return s[1]; });
 
+  /* The controller clears STEPS before every apply(), so each beat rebuilds exactly its own state:
+     the drift sequence animates only on the drift beat itself and lands settled on later beats. */
   function apply(ctx, beat, opts) {
-    const root = ctx.root;
-    if (beat >= 1) {
-      Pitch.seq.run(ctx, root, [[350, 'c-in'], [700, 'n-in'], [1900, 'r-break'], [2500, 'n-out']], opts.instant);
-    }
+    if (beat >= 1) Pitch.seq.run(ctx, ctx.root, DRIFT, opts.instant || beat > 1);
   }
 
   function reset(ctx) { Pitch.seq.clear(ctx.root, STEPS); }
@@ -93,6 +93,7 @@
   Pitch.registerScene({
     id: 'hook', number: 1, title: 'Hook', beats: ['plan', 'drift', 'reveal'],
     assets: ['./assets/operator/orbit-standing.png'],
+    steps: STEPS,
     tone: function () { return 'light'; },
     build: build, apply: apply, reset: reset
   });

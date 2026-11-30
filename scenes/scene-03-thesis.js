@@ -1,11 +1,13 @@
 /*
- * Scene 3 · Why now and product thesis.
- * Beat stat:     46,5 % daily / 81 % weekly AI use (CHE DatenCHECK 9/2026); the four fragments from
- *                scene 2 still float apart on the right (same positions, so the crossfade holds them).
- * Beat converge: the AI plan becomes the Mission, the calendar deadline the goal waypoint, the to-do
- *                the next Focus step; the timer ring grows into the orbit that connects them, and a
- *                compact Focus Core begins forming at its centre.
- * Beat thesis:   "Focus Mode+ verbindet Planung und Umsetzung."
+ * Scene 3 · Why now and product thesis. Exactly two presenter presses.
+ * Beat stat:   46,5 % daily and 81 % weekly AI use with the full CHE label, source and limitation
+ *              (CHE DatenCHECK 9/2026); the four fragments from scene 2 still float apart on the
+ *              right (same positions, so the crossfade holds them).
+ * Beat thesis: one synchronized sequence (≈ 2.7 s): the AI plan becomes the Mission, the calendar
+ *              deadline the goal waypoint, the to-do the next Focus step; the timer ring grows into
+ *              the orbit Ziel → Mission → Fokus → Feedback → Anpassung, a compact Focus Core forms at
+ *              its centre and, on the left, the statistic gives way to
+ *              "Focus Mode+ verbindet Planung und Umsetzung." with the compact source line.
  */
 (function (global) {
   'use strict';
@@ -86,26 +88,37 @@
       el.style.setProperty('--tx', (p.x - (b.x + b.w / 2)).toFixed(0) + 'px');
       el.style.setProperty('--ty', (p.y - (b.y + b.h / 2)).toFixed(0) + 'px');
     });
-    const scale = ctx.stageScale() * (global.devicePixelRatio || 1);
-    ctx.core.layout({ w: 520, h: 520, dpr: Math.min(2, Math.max(1, scale)), cx: 260, cy: 260, R: 66 });
+    ctx.core.layout(coreOpts(ctx));
     ctx.core.render(Pitch.timeline.now() / 1000);
     if (ctx.ellipseState) setEllipse(ctx, ctx.ellipseState);
   }
 
+  function coreOpts(ctx) { return { w: 520, h: 520, dpr: Pitch.quality.canvasDpr(ctx.stageScale(), 'small'), cx: 260, cy: 260, R: 66 }; }
+
   function coreLoop(ctx) {
     ctx.stopLoops();
-    ctx.loop(function (time) { ctx.core.render(time / 1000); });
+    ctx.loop(function (time) { ctx.core.tick(time / 1000); });
+  }
+
+  /* Orbit and Core off (the stat beat, also when navigating back from the thesis). */
+  function coreOff(ctx) {
+    ctx.stopLoops();
+    ctx.ellipseState = null;
+    setEllipse(ctx, { cx: 0, cy: 0, rx: 0, ry: 0, rot: 0 });
+    ctx.core.set({ seed: 0, core: 0, g: 0, detail: 0 });
+    ctx.core.render(0);
   }
 
   function apply(ctx, beat, opts) {
     const instant = opts.instant || ctx.reduced();
     if (beat === 0) {
       Pitch.countUp(ctx, ctx.q('.th-num .num'), C.aiDailyStatistic.replace(/\s?%$/, ''), 1300, opts.instant);
+      coreOff(ctx);
     }
     if (beat >= 1) {
       const start = ringStart(ctx), end = { cx: ORB.cx, cy: ORB.cy, rx: ORB.rx, ry: ORB.ry, rot: ORB.rot };
       const from = { cx: start.cx, cy: start.cy, rx: start.r, ry: start.r, rot: 0 };
-      if (instant || beat > 1) {
+      if (instant) {
         ctx.ellipseState = end; setEllipse(ctx, end);
         ctx.core.set({ seed: 0.35, core: 1, g: 1, detail: 0.85 });
         ctx.core.render(Pitch.timeline.now() / 1000);
@@ -124,19 +137,18 @@
   }
 
   function reset(ctx) {
-    ctx.ellipseState = null;
-    setEllipse(ctx, { cx: 0, cy: 0, rx: 0, ry: 0, rot: 0 });
-    ctx.core.set({ seed: 0, core: 0, g: 0, detail: 0 });
-    ctx.core.render(0);
+    coreOff(ctx);
     const n = ctx.q('.th-num .num');
     if (n) n.textContent = C.aiDailyStatistic.replace(/\s?%$/, '');
   }
 
   Pitch.registerScene({
-    id: 'thesis', number: 3, title: 'Warum jetzt · These', beats: ['stat', 'converge', 'thesis'],
+    id: 'thesis', number: 3, title: 'Warum jetzt · These', beats: ['stat', 'thesis'],
     blendIn: true, // the four fragments sit exactly where scene 2 left them
+    cores: function (ctx) { return [ctx.core]; },
     tone: function () { return 'light'; },
     build: build, apply: apply, reset: reset, resize: resize,
+    prewarm: function (ctx) { return ctx.core.prepare(coreOpts(ctx)); },
     enter: function (ctx) { Pitch.phaseLock(ctx.qa('.th-frag')); },
     exit: function (ctx) { ctx.stopLoops(); }
   });

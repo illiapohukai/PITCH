@@ -163,18 +163,19 @@
 .pb-cal { left: 1462px; top: 236px; --fx: -150px; --fy: 130px; animation-duration: 8.2s; animation-delay: -2s; }
 .pb-todo { left: 1020px; top: 532px; --fx: 170px; --fy: -60px; animation-duration: 6.4s; animation-delay: -1s; }
 .pb-timer { left: 1490px; top: 600px; --fx: -150px; --fy: -70px; animation-duration: 7.6s; animation-delay: -3s; }
-.s-problem.beat-1 .frag { opacity: 1; transform: none; }
-.s-problem.beat-1 .pb-cal { transition-delay: 120ms; }
-.s-problem.beat-1 .pb-todo { transition-delay: 240ms; }
-.s-problem.beat-1 .pb-timer { transition-delay: 360ms; }
+/* One press: the fragments join the statistic's sequence (staggered, ≈ 0.5–2.7 s after the press). */
+.s-problem.beat-0 .frag { opacity: 1; transform: none; transition-delay: 520ms; }
+.s-problem.beat-0 .pb-cal { transition-delay: 640ms; }
+.s-problem.beat-0 .pb-todo { transition-delay: 760ms; }
+.s-problem.beat-0 .pb-timer { transition-delay: 880ms; }
 .frag-links { left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; overflow: visible; }
 .frag-links path { fill: none; stroke: var(--ink-3); stroke-width: 3.5; stroke-dasharray: 7 10; stroke-linecap: round; }
-.pb-links { opacity: 0; transition: opacity 900ms ease 1100ms; }
-.s-problem.beat-1 .pb-links { opacity: 1; }
-.pb-say { left: 980px; top: 846px; width: 812px; opacity: 0; transform: translateY(14px); transition: opacity 800ms ease 1300ms, transform 900ms var(--ease-standard) 1300ms; }
+.pb-links { opacity: 0; transition: opacity 900ms ease 1650ms; }
+.s-problem.beat-0 .pb-links { opacity: 1; }
+.pb-say { left: 980px; top: 846px; width: 812px; opacity: 0; transform: translateY(14px); transition: opacity 800ms ease 1850ms, transform 900ms var(--ease-standard) 1850ms; }
 .pb-say-h { margin: 0 0 10px; font-size: 42px; font-weight: 900; letter-spacing: -.04em; color: var(--ink-strong); }
 .pb-say .body { font-size: 26px; }
-.s-problem.beat-1 .pb-say { opacity: 1; transform: none; }
+.s-problem.beat-0 .pb-say { opacity: 1; transform: none; }
 
 /* =================================================================== 3 · WHY NOW / THESIS */
 .th-left { left: 128px; top: 132px; width: 800px; transition: opacity 800ms ease, transform 900ms var(--ease-standard); }
@@ -190,15 +191,17 @@
 .th-weekly b { font-size: 86px; font-weight: 900; letter-spacing: -.04em; color: var(--violet); line-height: 1; }
 .th-weekly span { font-size: 32px; font-weight: 750; color: var(--ink); letter-spacing: -.015em; }
 .th-source { margin-top: 44px; max-width: 800px; flex-wrap: wrap; }
-.s-thesis.beat-2 .th-left { opacity: 0; transform: translateY(-18px); }
+/* Beat thesis (second press): the statistic clears quickly, so the statement never double-exposes,
+   while the orbit forms on the right in the same sequence. */
+.s-thesis.beat-1 .th-left { opacity: 0; transform: translateY(-18px); transition: opacity 460ms ease, transform 620ms var(--ease-standard); }
 
-.th-thesis { left: 128px; top: 196px; width: 860px; font-size: 104px; opacity: 0; transform: translateY(24px); transition: opacity 900ms var(--ease-standard) 350ms, transform 1100ms var(--ease-standard) 350ms; }
+.th-thesis { left: 128px; top: 196px; width: 860px; font-size: 104px; opacity: 0; transform: translateY(24px); transition: opacity 900ms var(--ease-standard) 540ms, transform 1100ms var(--ease-standard) 540ms; }
 .th-brand { display: block; color: var(--violet); }
-.th-compact { left: 128px; top: 796px; width: 820px; opacity: 0; transform: translateY(12px); transition: opacity 800ms ease 800ms, transform 900ms var(--ease-standard) 800ms; }
+.th-compact { left: 128px; top: 796px; width: 820px; opacity: 0; transform: translateY(12px); transition: opacity 800ms ease 1000ms, transform 900ms var(--ease-standard) 1000ms; }
 .th-compact p:first-child { margin: 0 0 18px; font-size: 30px; font-weight: 700; line-height: 1.3; color: var(--ink); }
 .th-compact b { font-weight: 900; color: var(--violet); }
 .th-compact .source { flex-wrap: wrap; }
-.s-thesis.beat-2 .th-thesis, .s-thesis.beat-2 .th-compact { opacity: 1; transform: none; }
+.s-thesis.beat-1 .th-thesis, .s-thesis.beat-1 .th-compact { opacity: 1; transform: none; }
 
 .th-frag { animation: fragFloat 7s ease-in-out infinite; transition: transform 1700ms var(--ease-in-out), opacity 1200ms ease 450ms; }
 .th-ai { left: 980px; top: 140px; }
@@ -624,52 +627,17 @@
 .pl-backdrop, .pl-core { left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
 .pl-backdrop { opacity: 0; transition: opacity 1600ms ease 300ms; }
 .s-pilot.beat-0 .pl-backdrop { opacity: 1; }
-.pl-qr {
-  left: 1230px; top: 402px; width: 340px; height: 340px; padding: 20px;
-  border-radius: 30px; background: #FCF9F4;
-  box-shadow: 0 0 0 10px rgba(196, 181, 253, .1), 0 34px 80px rgba(0, 0, 0, .5);
-  opacity: 0; transform: scale(.9);
-  transition: opacity 900ms ease 1500ms, transform 1100ms var(--ease-out) 1500ms, box-shadow 900ms ease;
-}
-.pl-qr img { display: block; width: 300px; height: 300px; border-radius: 12px; }
-.s-pilot.beat-0 .pl-qr { opacity: 1; transform: none; }
-.s-pilot.beat-2 .pl-qr { box-shadow: 0 0 0 14px rgba(196, 181, 253, .18), 0 0 70px rgba(139, 92, 246, .45), 0 34px 80px rgba(0, 0, 0, .5); transition-delay: 0ms; }
-.pl-astro-wrap { left: 1080px; top: 804px; width: 106px; height: 146px; opacity: 0; transform: translate(-20px, 34px); transition: opacity 1000ms ease 500ms, transform 1600ms var(--ease-out) 500ms; }
+.pl-astro-wrap { left: 1080px; top: 804px; width: 106px; height: 146px; opacity: 0; transform: translate(-20px, 34px); transition: opacity 1000ms ease 1500ms, transform 1600ms var(--ease-out) 1500ms; }
 .pl-astro { left: 0; top: 0; animation: astroFloat 6s ease-in-out infinite; filter: drop-shadow(0 0 16px rgba(167, 139, 250, .35)); }
-.s-pilot.beat-2 .pl-astro-wrap { opacity: 1; transform: none; }
+.s-pilot.beat-0 .pl-astro-wrap { opacity: 1; transform: none; }
 
-.pl-left { left: 128px; top: 128px; width: 900px; transition: opacity 700ms ease, transform 900ms var(--ease-standard); }
-.pl-a > *, .pl-m { opacity: 0; transform: translateY(16px); transition: opacity 700ms ease, transform 900ms var(--ease-standard); }
-.pl-a > :nth-child(2) { transition-delay: 150ms; }
-.pl-a > :nth-child(3) { transition-delay: 320ms; }
-.s-pilot.beat-0 .pl-a > * { opacity: 1; transform: none; }
-.pl-big { margin: 18px 0 0; display: flex; align-items: baseline; gap: 26px; }
-.pl-big b { font-size: 220px; line-height: .86; font-weight: 900; letter-spacing: -.045em; color: #fff; }
-.pl-big span { font-size: 42px; font-weight: 850; letter-spacing: -.025em; color: var(--lavender); }
-.pl-dur { margin-top: 12px; }
-.pl-dur b { font-size: 124px; }
-.pl-m { margin-top: 84px; }
-.s-pilot.beat-1 .pl-m { opacity: 1; transform: none; }
-.pl-route { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); }
-.pl-route li { position: relative; padding-top: 40px; padding-right: 26px; font-size: 23px; line-height: 1.22; font-weight: 750; color: #F3EEFF; }
-.pl-route li::before { content: ""; position: absolute; left: 11px; right: -11px; top: 10px; height: 3px; border-radius: 3px; background: rgba(196, 181, 253, .28); }
-.pl-route li:last-child::before { display: none; }
-.pl-route i { position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--lavender); background: #120A1B; transition: background-color 400ms ease, box-shadow 400ms ease; transition-delay: calc(500ms + var(--i) * 220ms); }
-.s-pilot.beat-1 .pl-route i { background: var(--violet-400); box-shadow: 0 0 14px rgba(139, 92, 246, .6); }
-.pl-targets { margin-top: 48px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.pl-t { padding: 20px 22px; border-radius: 24px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); opacity: 0; transform: translateY(12px); transition: opacity 600ms ease, transform 800ms var(--ease-standard); transition-delay: calc(1300ms + var(--i) * 140ms); }
-.pl-t b { display: block; font-size: 56px; line-height: 1; font-weight: 900; letter-spacing: -.04em; color: #fff; font-variant-numeric: tabular-nums; }
-.pl-t span { display: block; margin-top: 8px; font-size: 22px; font-weight: 700; color: #CFC3E6; }
-.s-pilot.beat-1 .pl-t { opacity: 1; transform: none; }
-.pl-note { margin: 24px 0 0; display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 750; color: #CFC3E6; }
-.pl-note .ic { color: var(--lavender); }
-.s-pilot.beat-2 .pl-left { opacity: 0; transform: translateY(-20px); }
-
-.pl-close { left: 128px; top: 252px; width: 920px; opacity: 0; transform: translateY(24px); transition: opacity 900ms var(--ease-standard) 450ms, transform 1100ms var(--ease-standard) 450ms; }
-.pl-final { font-size: 96px; color: #fff; }
-.pl-final span { display: block; }
-.pl-final-b { margin-top: 22px; color: var(--lavender); }
-.pl-recap { margin: 44px 0 0; font-size: 28px; font-weight: 750; color: #CFC3E6; }
-.s-pilot.beat-2 .pl-close { opacity: 1; transform: none; }
+/* One press: kicker, then the two statement lines, while the Core forms on the right. */
+.pl-close { left: 128px; top: 292px; width: 920px; }
+.pl-close .kicker, .pl-final span { opacity: 0; transform: translateY(24px); transition: opacity 900ms var(--ease-standard), transform 1100ms var(--ease-standard); }
+.pl-close .kicker { transition-delay: 600ms; }
+.pl-final { margin-top: 34px; font-size: 96px; color: #fff; }
+.pl-final span { display: block; transition-delay: 850ms; }
+.pl-final .pl-final-b { margin-top: 22px; color: var(--lavender); transition-delay: 1350ms; }
+.s-pilot.beat-0 .pl-close .kicker, .s-pilot.beat-0 .pl-final span { opacity: 1; transform: none; }
 /* Blend into scene 3: only the shared fragments carry over; the statistic clears early. */
 .s-problem.blend-out .pb-left > *, .s-problem.blend-out .pb-say, .s-problem.blend-out .pb-links { opacity: 0; transform: none; transition: opacity 260ms ease; }

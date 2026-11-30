@@ -1,8 +1,9 @@
 /*
- * Scene 2 · Problem.
- * Beat stat:      44 % (JIM-Studie 2025) with ten learner markers; a phone-shaped interruption
- *                 propagates through the highlighted share (4 full markers, the fifth 40 % filled).
- * Beat fragments: four disconnected functional fragments (KI-Chat, Kalender, To-do, Fokus-Timer).
+ * Scene 2 · Problem. One presenter press reveals the complete problem composition:
+ *   44 % (JIM-Studie 2025) with its label and source, ten learner markers hit by a phone-shaped
+ *   interruption (4 full markers, the fifth 40 % filled) and, staggered into the same sequence, the
+ *   four disconnected functional fragments (KI-Chat, Kalender, To-do, Fokus-Timer) with their broken
+ *   links and the line „Vier Werkzeuge. Kein gemeinsamer Plan." (≈ 3 s, no second press).
  */
 (function (global) {
   'use strict';
@@ -84,22 +85,24 @@
     brokenLinks(ctx.q('.pb-links'), b, [[0, 1], [0, 2], [1, 3], [2, 3]]);
   }
 
+  const STEPS = ['w-go'];
+
   function apply(ctx, beat, opts) {
-    if (beat === 0) {
+    if (beat >= 0) {
       countUp(ctx, ctx.q('.pb-num .num'), /^(.*?)(\s?%)$/.test(C.problemStatistic) ? C.problemStatistic.replace(/\s?%$/, '') : C.problemStatistic, 1300, opts.instant);
       Pitch.seq.run(ctx, ctx.root, [[900, 'w-go']], opts.instant);
     }
-    if (beat >= 1 && opts.instant) ctx.root.classList.add('w-go');
   }
 
   function reset(ctx) {
-    Pitch.seq.clear(ctx.root, ['w-go']);
+    Pitch.seq.clear(ctx.root, STEPS);
     const n = ctx.q('.pb-num .num');
     if (n) n.textContent = C.problemStatistic.replace(/\s?%$/, '');
   }
 
   Pitch.registerScene({
-    id: 'problem', number: 2, title: 'Problem', beats: ['stat', 'fragments'],
+    id: 'problem', number: 2, title: 'Problem', beats: ['stat'],
+    steps: STEPS,
     tone: function () { return 'light'; },
     build: build, apply: apply, reset: reset, resize: resize,
     enter: function (ctx) { Pitch.phaseLock(ctx.qa('.frag')); }

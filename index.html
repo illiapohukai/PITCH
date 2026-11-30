@@ -6,7 +6,8 @@
   <meta name="robots" content="noindex">
   <meta name="color-scheme" content="light dark">
   <title>Focus Mode+ · Pitch</title>
-  <!-- Standalone pitch experience. Every asset is local; no network request is made during playback. -->
+  <!-- Standalone pitch experience. Every asset is local; no network request is made during playback.
+       Live: ?mode=live · Recording: ?mode=recording · Rehearsal: ?mode=rehearsal · PDF: ?mode=pdf -->
   <link rel="preload" href="./assets/fonts/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/operator/orbit-standing.png" as="image">
   <link rel="stylesheet" href="./styles/tokens.css">
@@ -22,7 +23,7 @@
     <section class="scene s-demo" id="scene-demo" aria-label="Produkt-Demo"></section>
     <section class="scene s-progress" id="scene-progress" aria-label="Fortschritt und Validierung"></section>
     <section class="scene s-market" id="scene-market" aria-label="Markt und Geschäftsmodell"></section>
-    <section class="scene s-pilot" id="scene-pilot" aria-label="Pilot"></section>
+    <section class="scene s-pilot" id="scene-pilot" aria-label="Nicht die nächsten Features. Die ersten echten Nutzer."></section>
     <div class="safe-guide" aria-hidden="true"><span>Kamera</span></div>
   </main>
   <div id="overlay-root"></div>
@@ -33,6 +34,7 @@
   <script src="./data/sources.js"></script>
   <script src="./engine/timeline.js"></script>
   <script src="./engine/modes.js"></script>
+  <script src="./engine/quality.js"></script>
   <script src="./components/dom.js"></script>
   <script src="./components/icons.js"></script>
   <script src="./components/product.js"></script>
@@ -46,8 +48,9 @@
   <script src="./scenes/scene-05-progress.js"></script>
   <script src="./scenes/scene-06-market.js"></script>
   <script src="./scenes/scene-07-pilot.js"></script>
+  <script src="./engine/recovery.js"></script>
   <script src="./engine/rehearsal.js"></script>
-  <script src="./engine/keyboard.js"></script>
+  <script src="./engine/input.js"></script>
   <script src="./pitch.js"></script>
 </body>
 </html>

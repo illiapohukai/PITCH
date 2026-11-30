@@ -162,10 +162,21 @@
     return { x0: CENTER.x - textW / 2, x1: CENTER.x + textW / 2, y0: el.offsetTop + h * 0.16, y1: el.offsetTop + h * 0.86 };
   }
 
+  function coreOpts(ctx) { return { w: 1920, h: 1080, dpr: Pitch.quality.canvasDpr(ctx.stageScale()), cx: CENTER.x, cy: CENTER.y, R: CORE_R, zone: digitsZone(ctx) }; }
+
   function resize(ctx) {
-    const dpr = Math.min(2, Math.max(1, ctx.stageScale() * (global.devicePixelRatio || 1)));
-    ctx.core.layout({ w: 1920, h: 1080, dpr: dpr, cx: CENTER.x, cy: CENTER.y, R: CORE_R, zone: digitsZone(ctx) });
+    ctx.core.layout(coreOpts(ctx));
     ctx.core.render(Pitch.timeline.now() / 1000);
+  }
+
+  /* Bake the Core sprites while the scene is still unmounted (the digits zone needs one layout
+     measurement of the hidden scene; nothing is painted). */
+  function prewarm(ctx) {
+    const root = ctx.root, mounted = root.classList.contains('is-mounted');
+    if (!mounted) { root.style.display = 'block'; root.style.visibility = 'hidden'; }
+    const opts = coreOpts(ctx);
+    if (!mounted) { root.style.display = ''; root.style.visibility = ''; }
+    return ctx.core.prepare(opts);
   }
 
   const CORE_OFF = { inflow: 0, seed: 0, core: 0, g: 0, detail: 0, orbit: 0, dust: 0, stars: 0, alpha: 1, shiftX: 0, shiftY: 0, shiftS: 1, tempo: 1 };
@@ -174,7 +185,7 @@
   function runCore(ctx) {
     if (ctx.coreLoop) return;
     if (ctx.reduced()) { ctx.core.render(7.4); return; }
-    ctx.coreLoop = ctx.loop(function (time) { ctx.core.render(time / 1000); });
+    ctx.coreLoop = ctx.loop(function (time) { ctx.core.tick(time / 1000); });
   }
   function stopCore(ctx) {
     if (ctx.coreLoop) { Pitch.timeline.cancelId(ctx.coreLoop); ctx.coreLoop = 0; }
@@ -275,7 +286,10 @@
   Pitch.registerScene({
     id: 'demo', number: 4, title: 'Produkt-Demo', beats: ['create', 'generate', 'route', 'next', 'protect', 'launch', 'active', 'result'],
     assets: ['./assets/operator/mission-operator-work.png', './assets/operator/mission-operator-success.png'],
+    steps: ALL_STEPS,
+    pdfBeat: 6, // PDF fallback: the active Focus session inside the Cosmic Core
+    cores: function (ctx) { return [ctx.core]; },
     tone: function (beat) { return beat === 5 || beat === 6 ? 'dark' : 'light'; },
-    build: build, apply: apply, reset: reset, resize: resize, exit: exit
+    build: build, apply: apply, reset: reset, resize: resize, exit: exit, prewarm: prewarm
   });
 })(window);

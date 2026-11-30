@@ -9,8 +9,13 @@
  *            cue  = the key sentence to land, shown large in the overlay
  *            note = factual limitation, source reminder or pronunciation (optional)
  *
- * Total spoken text is about 520 words. At a calm pitch pace plus the animation pauses this lands
- * at roughly 4:40–4:50. Rehearse with ?mode=rehearsal and adjust the pauses, not the facts.
+ * One press = one beat. Scene 2 is one press (statistic and the fragmented workflow together),
+ * scene 3 two presses (AI evidence, then connected workflow plus thesis), scene 7 one press (the
+ * closing composition). 21 presses from standby to the final line.
+ *
+ * Total spoken text is about 470 words. At a calm pitch pace plus the animation pauses this lands
+ * at roughly 4:20–4:30, leaving at least 30 s of safety below 5:00. Rehearse with ?mode=rehearsal
+ * and adjust the pauses, not the facts.
  */
 (function (global) {
   'use strict';
@@ -38,44 +43,34 @@
     },
 
     problem: {
-      end: 65,
+      end: 64,
       beats: {
         stat: {
-          cue: '44 % – regelmäßig abgelenkt bei den Hausaufgaben.',
-          say: 'Laut JIM-Studie 2025 werden 44 Prozent der Zwölf- bis Neunzehnjährigen bei den Hausaufgaben regelmäßig vom Smartphone abgelenkt – nach eigener Angabe.',
-          note: 'Quelle: JIM-Studie 2025, 12–19 Jahre, n = 1.200, Selbstauskunft. Nicht „süchtig“, nicht „schlechtere Noten“. Aussprache: „Dschimm-Studie“.'
-        },
-        fragments: {
-          cue: 'Vier Werkzeuge, kein gemeinsamer Plan.',
-          say: 'Und geplant wird in getrennten Werkzeugen: KI-Chat, Kalender, To-do-Liste, Fokus-Timer. Den nächsten Schritt muss man jedes Mal selbst wählen, und kein Ergebnis fließt zurück in den Plan.',
-          note: 'Keine Produktnamen abwerten. Es geht um die Lücke zwischen den Werkzeugen.'
+          cue: '44 % abgelenkt – und vier Werkzeuge ohne gemeinsamen Plan.',
+          say: 'Laut JIM-Studie 2025 werden 44 Prozent der Zwölf- bis Neunzehnjährigen bei den Hausaufgaben regelmäßig vom Smartphone abgelenkt – nach eigener Angabe. Und geplant wird in getrennten Werkzeugen: KI-Chat, Kalender, To-do-Liste, Fokus-Timer. Den nächsten Schritt muss man jedes Mal selbst wählen, und kein Ergebnis fließt zurück in den Plan.',
+          note: 'Ein Druck: Zahl und Werkzeuge erscheinen zusammen (ca. 3 s), dann einfach weitersprechen. Quelle: JIM-Studie 2025, 12–19 Jahre, n = 1.200, Selbstauskunft. Nicht „süchtig“, nicht „schlechtere Noten“. Keine Produktnamen abwerten. Aussprache: „Dschimm-Studie“.'
         }
       }
     },
 
     thesis: {
-      end: 90,
+      end: 88,
       beats: {
         stat: {
           cue: 'KI-Planung ist im Studium Alltag.',
           say: 'Gleichzeitig ist KI im Studium Alltag: 46,5 Prozent nutzen sie täglich, 81 Prozent mindestens wöchentlich – so der CHE DatenCHECK, vor allem aus Wirtschaft und Recht.',
-          note: 'Quelle: CHE DatenCHECK 9/2026, 28.584 gültige Angaben. Nicht repräsentativ für alle Studierenden. Aussprache: „Ce-Ha-E“.'
-        },
-        converge: {
-          cue: 'Was fehlt, ist die Verbindung.',
-          say: 'Geplant wird also schon. Was fehlt, ist die Verbindung.',
-          note: 'Pause, während sich die Teile zur Route verbinden.'
+          note: 'Erster Druck der Szene: beide Werte und die Quelle erscheinen zusammen. Quelle: CHE DatenCHECK 9/2026, 28.584 gültige Angaben. Nicht repräsentativ für alle Studierenden. Aussprache: „Ce-Ha-E“.'
         },
         thesis: {
           cue: 'Focus Mode+ verbindet Planung und Umsetzung.',
-          say: 'Focus Mode+ verbindet Planung und Umsetzung: vom Ziel über die Mission zum Fokus – und das Ergebnis passt den Plan an.',
-          note: 'Positionierungssatz wörtlich sagen.'
+          say: 'Geplant wird also schon. Was fehlt, ist die Verbindung. Focus Mode+ verbindet Planung und Umsetzung: vom Ziel über die Mission zum Fokus – und das Ergebnis passt den Plan an.',
+          note: 'Zweiter Druck: Orbit und Satz erscheinen gemeinsam (ca. 2,7 s). „Was fehlt, ist die Verbindung“ sprechen, während sich der Orbit bildet; den Positionierungssatz wörtlich sagen.'
         }
       }
     },
 
     demo: {
-      end: 160,
+      end: 158,
       beats: {
         create: {
           cue: 'Ziel, Deadline, Material.',
@@ -121,7 +116,7 @@
     },
 
     progress: {
-      end: 210,
+      end: 208,
       beats: {
         route: {
           cue: 'Vom Schulprojekt bis zum Pilot.',
@@ -142,7 +137,7 @@
     },
 
     market: {
-      end: 250,
+      end: 248,
       beats: {
         segment: {
           cue: '2,9 Mio. Studierende – Kontext, keine Prognose.',
@@ -163,22 +158,12 @@
     },
 
     pilot: {
-      end: 285,
+      end: 264,
       beats: {
-        pilot: {
-          cue: '20 Android-Testnutzer. 14 Tage.',
-          say: 'Deshalb jetzt der Pilot: 20 Android-Testnutzer, 14 Tage.',
-          note: ''
-        },
-        measure: {
-          cue: 'Fünf Messpunkte, klare Ziele.',
-          say: 'Wir messen fünf Punkte: Mission erstellt, erste Session, drei Sessions, Rückkehr an Tag 7, Interview. Unsere internen Ziele: 60 Prozent erste Mission, 40 Prozent mindestens drei Sessions, 30 Prozent Rückkehr an Tag 7, dazu fünf bis acht Interviews.',
-          note: 'Interne Pilotziele, keine Branchenbenchmarks.'
-        },
         close: {
           cue: 'Nicht die nächsten Features. Die ersten echten Nutzer.',
-          say: 'Was wir jetzt brauchen, sind nicht die nächsten Features, sondern die ersten echten Nutzer.',
-          note: 'Nur mit echtem QR-Code ergänzen: „Scannt den Code und macht mit.“ Mit Platzhalter stattdessen: „Der Pilot-Link folgt.“'
+          say: 'Deshalb starten wir jetzt den Pilot. Was wir jetzt brauchen, sind nicht die nächsten Features, sondern die ersten echten Nutzer.',
+          note: 'Ein Druck: Core, Satz und Astronaut erscheinen von selbst (ca. 3 s). Schlusssatz langsam, dann stehen lassen. Keine Teilnehmerzahl, keine Dauer, keine Zielwerte nennen.'
         }
       }
     }
