@@ -29,12 +29,20 @@
   }
   Pitch.statMarkup = statMarkup;
 
+  /* Right inset of the fill reveal: full markers keep their whole glow, empty ones show nothing,
+     the partial one is cut at its fill line. */
+  function clipRight(fill) {
+    if (fill >= 1) return '-24px';
+    if (fill <= 0) return 'calc(100% + 24px)';
+    return ((1 - fill) * 100).toFixed(1) + '%';
+  }
+
   function markers(share) {
     const full = Math.floor(share * 10 + 1e-9), part = share * 10 - full;
     let out = '';
     for (let i = 0; i < 10; i++) {
       const fill = i < full ? 1 : (i === full ? part : 0);
-      out += '<span class="mk' + (fill > 0 ? ' is-hit' : '') + '" style="--i:' + i + ';--fill:' + fill.toFixed(2) + '"><i class="mk-head"></i><i class="mk-body"></i>' +
+      out += '<span class="mk' + (fill > 0 ? ' is-hit' : '') + (fill > 0 && fill < 1 ? ' is-part' : '') + '" style="--i:' + i + ';--fill:' + fill.toFixed(2) + ';--clip-r:' + clipRight(fill) + '"><i class="mk-head"></i><i class="mk-body"></i>' +
         '<span class="mk-fill"><i class="mk-head"></i><i class="mk-body"></i></span></span>';
     }
     return out;

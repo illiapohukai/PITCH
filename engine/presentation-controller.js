@@ -28,7 +28,7 @@
  *
  * Scene contract (see scenes/*.js):
  *   { id, number, title, beats: [ids], tone(beat) -> 'light'|'dark'|'aubergine', steps: [classes],
- *     cores(ctx) -> [FocusCore], pdfBeat, build(ctx), enter(ctx), apply(ctx, beat, { instant }),
+ *     cores(ctx) -> [FocusCore], pdfBeat | pdfBeats, build(ctx), enter(ctx), apply(ctx, beat, { instant }),
  *     reset(ctx), exit(ctx), resize(ctx) }
  * apply() must bring the scene to the exact final state of `beat`. When it animates, it starts from
  * the settled state of beat - 1. `steps` lists every sub-step class a beat may add; the controller
@@ -423,29 +423,56 @@
   /* PDF mode on screen: the stacked pages scaled to the window width (print uses 1:1 pages). */
   function fitPdf() {
     const s = Math.min(1, (global.innerWidth - 32) / STAGE_W);
+    const pages = Math.max(1, stageEl ? stageEl.querySelectorAll('.scene').length : defs.length);
     document.documentElement.style.setProperty('--pdf-scale', String(Math.max(0.1, s)));
-    document.documentElement.style.setProperty('--pdf-height', Math.ceil(defs.length * (STAGE_H + 24) * s + 32) + 'px');
+    document.documentElement.style.setProperty('--pdf-height', Math.ceil(pages * (STAGE_H + 24) * s + 32) + 'px');
   }
 
-  /* PDF mode: every scene mounted at once in one settled representative state, no loops. */
+  /* The beats a scene contributes to the PDF: def.pdfBeats (several pages), else def.pdfBeat,
+     else its last beat. */
+  function pdfBeatsOf(def) {
+    if (Array.isArray(def.pdfBeats) && def.pdfBeats.length) return def.pdfBeats.slice();
+    return [def.pdfBeat != null ? def.pdfBeat : def.beats.length - 1];
+  }
+
+  /* PDF mode: one page per listed beat, every page mounted at once in its settled state, no loops.
+     A scene with several PDF beats gets one extra section per beat (a fresh build of the same
+     scene, so pages never share DOM or canvases). Pages carry data-pdf-page (1-based) for
+     tools/export-pdf.js, which screenshots each page and assembles the PDF from those images. */
   function initPdf() {
     scale = 1;
-    ctxs.forEach(function (ctx, i) {
-      const def = ctx.def;
-      ctx.root.classList.add('is-instant');
-      ctx.root.classList.add('is-mounted', 'is-active');
-      ctx.root.removeAttribute('aria-hidden');
-      if (def.reset) def.reset(ctx);
-      if (def.resize) def.resize(ctx);
-      if (def.enter) def.enter(ctx);
-      state.index = i;
-      const beat = def.pdfBeat != null ? def.pdfBeat : def.beats.length - 1;
-      applyBeat(ctx, beat, true);
-      state.beat = beat;
-      ctx.stopLoops();
-      T.cancel(ctx.scope);
-      reflow(ctx.root);
-      ctx.root.classList.remove('is-instant');
+    let pageNo = 0;
+    ctxs.forEach(function (base, i) {
+      const def = base.def;
+      let anchor = base.root;
+      pdfBeatsOf(def).forEach(function (beat, k) {
+        let ctx = base;
+        if (k > 0) {
+          const root = base.root.cloneNode(false);
+          root.id = base.root.id + '-b' + beat;
+          root.innerHTML = '';
+          anchor.parentNode.insertBefore(root, anchor.nextSibling);
+          anchor = root;
+          ctx = makeCtx(def, root);
+          if (def.build) def.build(ctx);
+        }
+        pageNo += 1;
+        ctx.root.dataset.pdfPage = String(pageNo);
+        ctx.root.dataset.pdfBeat = def.beats[beat] || String(beat);
+        ctx.root.classList.add('is-instant');
+        ctx.root.classList.add('is-mounted', 'is-active');
+        ctx.root.removeAttribute('aria-hidden');
+        if (def.reset) def.reset(ctx);
+        if (def.resize) def.resize(ctx);
+        if (def.enter) def.enter(ctx);
+        state.index = i;
+        applyBeat(ctx, beat, true);
+        state.beat = beat;
+        ctx.stopLoops();
+        T.cancel(ctx.scope);
+        reflow(ctx.root);
+        ctx.root.classList.remove('is-instant');
+      });
     });
     fitPdf();
     global.addEventListener('resize', fitPdf);

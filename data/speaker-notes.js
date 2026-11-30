@@ -11,7 +11,7 @@
  *
  * One press = one beat. Scene 2 is one press (statistic and the fragmented workflow together),
  * scene 3 two presses (AI evidence, then connected workflow plus thesis), scene 7 one press (the
- * closing composition). 21 presses from standby to the final line.
+ * closing composition with the pilot QR code). 21 presses from standby to the final line.
  *
  * Total spoken text is about 470 words. At a calm pitch pace plus the animation pauses this lands
  * at roughly 4:20–4:30, leaving at least 30 s of safety below 5:00. Rehearse with ?mode=rehearsal
@@ -163,7 +163,7 @@
         close: {
           cue: 'Nicht die nächsten Features. Die ersten echten Nutzer.',
           say: 'Deshalb starten wir jetzt den Pilot. Was wir jetzt brauchen, sind nicht die nächsten Features, sondern die ersten echten Nutzer.',
-          note: 'Ein Druck: Core, Satz und Astronaut erscheinen von selbst (ca. 3 s). Schlusssatz langsam, dann stehen lassen. Keine Teilnehmerzahl, keine Dauer, keine Zielwerte nennen.'
+          note: 'Ein Druck: Core, Satz, Astronaut und der QR-Code (WhatsApp-Gruppe) im Core erscheinen von selbst (ca. 3 s). Schlusssatz langsam, dann stehen lassen, damit der Code gescannt werden kann (optional: „Der Code führt in unsere Pilot-Gruppe."). Keine Teilnehmerzahl, keine Dauer, keine Zielwerte nennen.'
         }
       }
     }

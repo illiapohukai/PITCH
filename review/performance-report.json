@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-30T09:38:32.464Z",
+  "date": "2026-11-30T15:52:46.011Z",
   "chromium": "158.0.8127.36",
   "note": "Headless Chromium, software rendering, 1920 x 1080 @1x. Indicative only; not a MacBook or phone measurement.",
   "segments": [
@@ -22,16 +22,16 @@
       ],
       "tier": "Desktop High",
       "at": "5.prove",
-      "heapMB": 1.98
+      "heapMB": 1.99
     },
     {
       "name": "scene 1 · plan fragmentation (drift)",
-      "frames": 246,
-      "avgMs": 17.1,
-      "fps": 58,
-      "p95Ms": 16.8,
-      "maxMs": 49.9,
-      "dropped": 6,
+      "frames": 237,
+      "avgMs": 17.8,
+      "fps": 56,
+      "p95Ms": 33.3,
+      "maxMs": 50,
+      "dropped": 14,
       "longTasks": 0,
       "longestTaskMs": 0,
       "canvases": [
@@ -43,16 +43,16 @@
       ],
       "tier": "Desktop High",
       "at": "1.drift",
-      "heapMB": 2.01
+      "heapMB": 2.02
     },
     {
       "name": "scene 2 · combined reveal (one press)",
-      "frames": 213,
-      "avgMs": 17.1,
-      "fps": 59,
-      "p95Ms": 16.8,
-      "maxMs": 33.4,
-      "dropped": 5,
+      "frames": 190,
+      "avgMs": 19.1,
+      "fps": 52,
+      "p95Ms": 33.4,
+      "maxMs": 50.1,
+      "dropped": 25,
       "longTasks": 0,
       "longestTaskMs": 0,
       "canvases": [
@@ -64,16 +64,16 @@
       ],
       "tier": "Desktop High",
       "at": "2.stat",
-      "heapMB": 2.07
+      "heapMB": 2.08
     },
     {
       "name": "scene 3 · orbit + thesis formation",
-      "frames": 191,
-      "avgMs": 16.8,
-      "fps": 60,
+      "frames": 183,
+      "avgMs": 17.7,
+      "fps": 57,
       "p95Ms": 16.8,
-      "maxMs": 33.4,
-      "dropped": 1,
+      "maxMs": 50,
+      "dropped": 9,
       "longTasks": 0,
       "longestTaskMs": 0,
       "canvases": [
@@ -89,12 +89,12 @@
     },
     {
       "name": "scene 4 · Quick Focus → Cosmic Core",
-      "frames": 246,
-      "avgMs": 22.8,
-      "fps": 44,
-      "p95Ms": 33.4,
-      "maxMs": 83.3,
-      "dropped": 84,
+      "frames": 224,
+      "avgMs": 25.1,
+      "fps": 40,
+      "p95Ms": 50,
+      "maxMs": 50.1,
+      "dropped": 97,
       "longTasks": 0,
       "longestTaskMs": 0,
       "canvases": [
@@ -106,16 +106,16 @@
       ],
       "tier": "Desktop High",
       "at": "4.launch",
-      "heapMB": 2.29
+      "heapMB": 2.28
     },
     {
       "name": "scene 4 · active Core",
-      "frames": 182,
-      "avgMs": 16.8,
-      "fps": 60,
+      "frames": 177,
+      "avgMs": 17.4,
+      "fps": 57,
       "p95Ms": 16.8,
-      "maxMs": 33.3,
-      "dropped": 1,
+      "maxMs": 50,
+      "dropped": 7,
       "longTasks": 0,
       "longestTaskMs": 0,
       "canvases": [
@@ -131,12 +131,12 @@
     },
     {
       "name": "scene 4 · result contraction",
-      "frames": 199,
-      "avgMs": 19.4,
-      "fps": 51,
+      "frames": 187,
+      "avgMs": 20.7,
+      "fps": 48,
       "p95Ms": 33.4,
-      "maxMs": 66.6,
-      "dropped": 30,
+      "maxMs": 66.7,
+      "dropped": 36,
       "longTasks": 0,
       "longestTaskMs": 0,
       "canvases": [
@@ -148,18 +148,18 @@
       ],
       "tier": "Desktop High",
       "at": "4.result",
-      "heapMB": 2.2
+      "heapMB": 2.22
     },
     {
       "name": "scene 7 · final ambient state",
-      "frames": 290,
-      "avgMs": 17.4,
-      "fps": 57,
-      "p95Ms": 16.8,
+      "frames": 267,
+      "avgMs": 18.9,
+      "fps": 53,
+      "p95Ms": 33.4,
       "maxMs": 50,
-      "dropped": 12,
-      "longTasks": 0,
-      "longestTaskMs": 0,
+      "dropped": 31,
+      "longTasks": 1,
+      "longestTaskMs": 50,
       "canvases": [
         "th-core 520x520",
         "dm-backdrop 300x150",
@@ -169,7 +169,7 @@
       ],
       "tier": "Desktop High",
       "at": "7.close",
-      "heapMB": 2.26
+      "heapMB": 2.28
     }
   ],
   "resizeStorm": {

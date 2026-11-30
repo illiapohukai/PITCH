@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-30T09:31:16.554Z",
+  "date": "2026-11-30T16:02:09.744Z",
   "chromium": "158.0.8127.36",
   "sections": {
     "forward": {
@@ -64,7 +64,7 @@
       "trend": [
         {
           "step": "baseline",
-          "nodes": 1229,
+          "nodes": 1234,
           "animations": 4,
           "jobs": 1,
           "raf": 1,
@@ -73,14 +73,14 @@
           "mounted": [
             "thesis"
           ],
-          "heapMB": 2.58,
-          "domNodes": 1689,
+          "heapMB": 2.59,
+          "domNodes": 1705,
           "listeners": 32,
-          "documents": 2
+          "documents": 3
         },
         {
           "step": "100 forward/back",
-          "nodes": 1229,
+          "nodes": 1234,
           "animations": 4,
           "jobs": 2,
           "raf": 1,
@@ -90,15 +90,15 @@
             "market",
             "pilot"
           ],
-          "heapMB": 2.75,
-          "domNodes": 1688,
+          "heapMB": 2.79,
+          "domNodes": 1704,
           "listeners": 32,
-          "documents": 2
+          "documents": 3
         },
         {
           "step": "20 full runs",
-          "nodes": 1229,
-          "animations": 23,
+          "nodes": 1234,
+          "animations": 25,
           "jobs": 7,
           "raf": 1,
           "canvases": 5,
@@ -109,14 +109,14 @@
             "market",
             "pilot"
           ],
-          "heapMB": 2.8,
-          "domNodes": 1699,
+          "heapMB": 2.83,
+          "domNodes": 1715,
           "listeners": 32,
-          "documents": 2
+          "documents": 3
         },
         {
           "step": "20 launch/result cycles",
-          "nodes": 1229,
+          "nodes": 1234,
           "animations": 12,
           "jobs": 10,
           "raf": 1,
@@ -125,14 +125,14 @@
           "mounted": [
             "demo"
           ],
-          "heapMB": 2.86,
-          "domNodes": 1695,
+          "heapMB": 2.92,
+          "domNodes": 1711,
           "listeners": 32,
-          "documents": 2
+          "documents": 3
         },
         {
           "step": "back at 3.thesis",
-          "nodes": 1229,
+          "nodes": 1234,
           "animations": 4,
           "jobs": 1,
           "raf": 1,
@@ -141,10 +141,10 @@
           "mounted": [
             "thesis"
           ],
-          "heapMB": 2.81,
-          "domNodes": 1689,
+          "heapMB": 2.88,
+          "domNodes": 1705,
           "listeners": 32,
-          "documents": 2
+          "documents": 3
         }
       ]
     },
@@ -346,7 +346,7 @@
       }
     },
     "pdf": {
-      "pages": 7,
+      "pages": 15,
       "mediaBox": [
         1440,
         810
@@ -385,6 +385,7 @@
     "assets/operator/mission-operator-success.png",
     "assets/operator/mission-operator-work.png",
     "assets/operator/orbit-standing.png",
+    "assets/pilot-qr.svg",
     "components/dom.js",
     "components/focus-core.js",
     "components/icons.js",
@@ -415,8 +416,8 @@
     "styles/tokens.css"
   ],
   "summary": {
-    "checks": 135,
-    "passed": 135,
+    "checks": 138,
+    "passed": 138,
     "failed": 0
   },
   "results": [
@@ -469,7 +470,7 @@
         "y": 0,
         "top": 0,
         "h": 25,
-        "href": "http://127.0.0.1:4762/index.html?mode=live"
+        "href": "http://127.0.0.1:4738/index.html?mode=live"
       }
     },
     {
@@ -494,7 +495,7 @@
         "y": 0,
         "top": 0,
         "h": 26,
-        "href": "http://127.0.0.1:4762/index.html?mode=live"
+        "href": "http://127.0.0.1:4738/index.html?mode=live"
       }
     },
     {
@@ -519,7 +520,7 @@
         "y": 0,
         "top": 0,
         "h": 27,
-        "href": "http://127.0.0.1:4762/index.html?mode=live"
+        "href": "http://127.0.0.1:4738/index.html?mode=live"
       }
     },
     {
@@ -544,7 +545,7 @@
         "y": 0,
         "top": 0,
         "h": 28,
-        "href": "http://127.0.0.1:4762/index.html?mode=live"
+        "href": "http://127.0.0.1:4738/index.html?mode=live"
       }
     },
     {
@@ -569,7 +570,7 @@
         "y": 0,
         "top": 0,
         "h": 29,
-        "href": "http://127.0.0.1:4762/index.html?mode=live"
+        "href": "http://127.0.0.1:4738/index.html?mode=live"
       }
     },
     {
@@ -594,7 +595,7 @@
         "y": 0,
         "top": 0,
         "h": 30,
-        "href": "http://127.0.0.1:4762/index.html?mode=live"
+        "href": "http://127.0.0.1:4738/index.html?mode=live"
       }
     },
     {
@@ -873,7 +874,7 @@
           "",
           "",
           "Ignoriert · gehalten (Auto-Repeat)",
-          "7"
+          "5"
         ],
         [
           "PageDown",
@@ -891,7 +892,7 @@
           "",
           "",
           "Utility · Pause",
-          "307"
+          "309"
         ],
         [
           "p",
@@ -900,7 +901,7 @@
           "",
           "",
           "Utility · Pause",
-          "304"
+          "309"
         ],
         [
           "b",
@@ -909,7 +910,7 @@
           "",
           "",
           "Ignoriert · Blackout-Taste (nicht belegt)",
-          "305"
+          "317"
         ],
         [
           "PageUp",
@@ -918,7 +919,7 @@
           "",
           "",
           "Vorheriger Beat",
-          "450"
+          "455"
         ],
         [
           "PageDown",
@@ -1094,23 +1095,40 @@
       "detail": null
     },
     {
-      "name": "scene 7 shows only the kicker and the closing statement",
+      "name": "scene 7 shows only the kicker, the closing statement and the QR caption",
       "ok": true,
-      "detail": "Nächster Schritt · Android-PilotNicht die nächsten Features.Die ersten echten Nutzer."
+      "detail": "Nächster Schritt · Android-PilotNicht die nächsten Features.Die ersten echten Nutzer.WhatsApp-Gruppe"
     },
     {
-      "name": "no QR, pilot percentage, interview target, 20-user or 14-day limit anywhere on stage",
+      "name": "no pilot percentage, interview target, 20-user or 14-day limit anywhere on stage",
       "ok": true,
       "detail": []
     },
     {
-      "name": "no QR image in the document",
+      "name": "scene 7 shows the pilot QR from the content file, loaded and fully visible",
+      "ok": true,
+      "detail": {
+        "src": "./assets/pilot-qr.svg",
+        "asset": "./assets/pilot-qr.svg",
+        "url": "https://chat.whatsapp.com/HBv28D91Nbq2Sr1cpPxAlZ",
+        "loaded": true,
+        "opacity": 1,
+        "maxCorner": 226.90967365892533,
+        "link": false
+      }
+    },
+    {
+      "name": "the QR card lies inside the Core sphere (R 236) and is not a link on stage",
       "ok": true,
       "detail": [
-        "./assets/operator/orbit-standing.png",
-        "./assets/operator/orbit-standing.png",
-        "./assets/operator/orbit-standing.png"
+        226.90967365892533,
+        false
       ]
+    },
+    {
+      "name": "the QR asset is the generated code for pilotQrUrl (tools/make-qr.py)",
+      "ok": true,
+      "detail": "https://chat.whatsapp.com/HBv28D91Nbq2Sr1cpPxAlZ"
     },
     {
       "name": "final statement unchanged",
@@ -1136,11 +1154,11 @@
       "name": "DOM: live elements unchanged, node counter bounded (no growth trend)",
       "ok": true,
       "detail": [
-        1229,
-        1229,
-        1689,
-        1689,
-        1699
+        1234,
+        1234,
+        1705,
+        1705,
+        1715
       ]
     },
     {
@@ -1184,8 +1202,8 @@
       "name": "heap shows no unbounded growth (< 4 MB over the whole stress)",
       "ok": true,
       "detail": [
-        2.58,
-        2.81
+        2.59,
+        2.88
       ]
     },
     {
@@ -1390,56 +1408,40 @@
       ]
     },
     {
-      "name": "pdf: seven scenes rendered, no overlays, no running jobs",
+      "name": "pdf: the 15 planned pages in order, numbered, no overlays, no running jobs",
       "ok": true,
       "detail": {
-        "scenes": [
-          {
-            "id": "scene-hook",
-            "h": 1062,
-            "beat": "2"
-          },
-          {
-            "id": "scene-problem",
-            "h": 1062.0001220703125,
-            "beat": "0"
-          },
-          {
-            "id": "scene-thesis",
-            "h": 1062,
-            "beat": "1"
-          },
-          {
-            "id": "scene-demo",
-            "h": 1062.000244140625,
-            "beat": "6"
-          },
-          {
-            "id": "scene-progress",
-            "h": 1062,
-            "beat": "2"
-          },
-          {
-            "id": "scene-market",
-            "h": 1062,
-            "beat": "2"
-          },
-          {
-            "id": "scene-pilot",
-            "h": 1062,
-            "beat": "0"
-          }
+        "got": [
+          "hook:plan",
+          "hook:drift",
+          "hook:reveal",
+          "problem:stat",
+          "thesis:stat",
+          "thesis:thesis",
+          "demo:create",
+          "demo:generate",
+          "demo:route",
+          "demo:next",
+          "demo:protect",
+          "demo:active",
+          "progress:prove",
+          "market:model",
+          "pilot:close"
         ],
         "overlays": 0,
-        "jobs": 0,
-        "s7": "Nächster Schritt · Android-PilotNicht die nächsten Features.Die ersten echten Nutzer."
+        "jobs": 0
       }
     },
     {
-      "name": "pdf: exactly 7 pages of 16:9",
+      "name": "pdf: the last page carries the QR with its link target",
+      "ok": true,
+      "detail": "https://chat.whatsapp.com/HBv28D91Nbq2Sr1cpPxAlZ"
+    },
+    {
+      "name": "pdf: print layout gives exactly 15 pages of 16:9",
       "ok": true,
       "detail": {
-        "pages": 7,
+        "pages": 15,
         "mediaBox": [
           1440,
           810

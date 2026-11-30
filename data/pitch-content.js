@@ -90,11 +90,17 @@
     validationFallback: ['Pilot vorbereitet', 'Messbare Hypothesen definiert'],
 
     /* ------------------------------------------------------------ Scene 7 · Final CTA */
-    // The live pitch shows no QR code, no pilot percentages or interview targets, no fixed number
-    // of pilot places and no fixed pilot duration. Only the approved closing statement.
+    // The closing statement plus the pilot QR code inside the Core. No pilot percentages or
+    // interview targets, no fixed number of pilot places and no fixed pilot duration.
     closingKicker: 'Nächster Schritt · Android-Pilot',
     closingLineA: 'Nicht die nächsten Features.',
     closingLineB: 'Die ersten echten Nutzer.',
+    // Pilot QR (WhatsApp group invite), shown inside the Core of scene 7 and on the last PDF page
+    // (there as a clickable link too). After changing pilotQrUrl run `python3 tools/make-qr.py`
+    // (needs `pip install segno`) to regenerate assets/pilot-qr.svg. '' as pilotQrAsset hides it.
+    pilotQrUrl: 'https://chat.whatsapp.com/HBv28D91Nbq2Sr1cpPxAlZ',
+    pilotQrAsset: './assets/pilot-qr.svg',
+    pilotQrCaption: 'WhatsApp-Gruppe',
 
     /* ------------------------------------------------------------ Camera-safe area (stage px) */
     cameraSafeArea: { corner: 'top-right', width: 320, height: 220 }

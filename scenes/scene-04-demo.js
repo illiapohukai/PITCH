@@ -287,7 +287,7 @@
     id: 'demo', number: 4, title: 'Produkt-Demo', beats: ['create', 'generate', 'route', 'next', 'protect', 'launch', 'active', 'result'],
     assets: ['./assets/operator/mission-operator-work.png', './assets/operator/mission-operator-success.png'],
     steps: ALL_STEPS,
-    pdfBeat: 6, // PDF fallback: the active Focus session inside the Cosmic Core
+    pdfBeats: [0, 1, 2, 3, 4, 6], // PDF: create, generate, route, next, protect, active Focus in the Core
     cores: function (ctx) { return [ctx.core]; },
     tone: function (beat) { return beat === 5 || beat === 6 ? 'dark' : 'light'; },
     build: build, apply: apply, reset: reset, resize: resize, exit: exit, prewarm: prewarm

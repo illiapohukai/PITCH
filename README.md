@@ -28,7 +28,7 @@ python3 -m http.server 4173      # from the repository root
 | **Clicker diagnostic** (rehearsal only) | http://localhost:4173/?mode=rehearsal&clickerTest=1 |
 | Resume the saved position of this tab | `?mode=live&resume=1` |
 | Clear it and start at scene 1 | `?mode=live&reset=1` |
-| PDF fallback (one page per scene) | http://localhost:4173/?mode=pdf |
+| PDF preview (the 15 PDF pages stacked) | http://localhost:4173/?mode=pdf |
 | Review (clean stage, overlays on demand) | http://localhost:4173/ |
 | Review deep link | `?scene=4&beat=5` (scene 1–7, beat from 0; `beat=-1` = standby) |
 | Force reduced motion | `?motion=reduced` |
@@ -79,7 +79,7 @@ long-press callout, double-tap zoom or pull-to-refresh.
 | 4 | Product demo | create → generate → route → next → protect → launch → active → result (8) | 2:38 | See section 4. |
 | 5 | Progress · validation | route → built → prove (3) | 3:28 | Schulprojekt → PWA → AI Missions → Android Foundation → Pilot (outlined); GEBAUT vs. NOCH ZU BEWEISEN; validation values or neutral copy. |
 | 6 | Market · model | segment → compare → model (3) | 4:08 | 2,9 Mio. (Destatis) as broad context only, first target group; separated category domains vs. the connected workflow; Free / Pro with three labelled price hypotheses. |
-| 7 | Final CTA | close (**1**) | 4:24 | **One press**: dark stage, the Cosmic Core forms as the portal, „Nächster Schritt · Android-Pilot", „Nicht die nächsten Features. / Die ersten echten Nutzer.", the astronaut floats in (≈ 3 s, automatic). No QR, no pilot percentages, no user count, no pilot duration. |
+| 7 | Final CTA | close (**1**) | 4:24 | **One press**: dark stage, the Cosmic Core forms as the portal, „Nächster Schritt · Android-Pilot", „Nicht die nächsten Features. / Die ersten echten Nutzer.", the astronaut floats in and the pilot **QR code** (WhatsApp group) appears inside the Core (≈ 3 s, automatic). No pilot percentages, no user count, no pilot duration. |
 
 Scene 1 loads in **standby** (cream stage, wordmark, astronaut): introduce yourself, then press
 forward. Total target ≈ 4:24 (rehearsal markers 0:35, 1:04, 1:28, 2:38, 3:28, 4:08, 4:24), at
@@ -151,15 +151,39 @@ All demo data are fixtures inside the scene file. No API, no AI, no storage, no 
   the few later files are fetched without decoding, so a dropped connection on a hosted URL cannot
   blank a beat. Review screenshots are never loaded at runtime.
 
-## 7. PDF fallback (`?mode=pdf`)
+## 7. PDF (`node tools/export-pdf.js`)
 
-One settled representative state per scene, one 16:9 page each (Hook final, Problem complete,
-Thesis complete, Demo active Focus in the Cosmic Core, Progress, Market, Final CTA). No controls,
-camera outline, overlays or animation. Export in Chrome: open `?mode=pdf` → ⌘P → Ziel „Als PDF
-speichern" → Ränder „Keine" → „Hintergrundgrafiken" an → Speichern. The page size (1920 × 1080 CSS
-px) comes from the stylesheet. The same export without a dialog: `node tools/export-pdf.js`
-(writes `review/pdf/focus-mode-pitch-fallback.pdf`; a copy generated from this version is in the
-repository). The HTML presentation stays the primary experience.
+The PDF has **15 pages**, one settled state per page, exactly the screens of the pitch:
+
+| Page | Scene · beat | Page | Scene · beat |
+|---|---|---|---|
+| 1 | Hook · KI-Lernplan (18 Schritte) | 9 | Demo · Mission-Route |
+| 2 | Hook · Plan zerfällt | 10 | Demo · Nächster Schritt |
+| 3 | Hook · Ein Plan ist noch kein Fortschritt | 11 | Demo · Fokus-Schutz |
+| 4 | Problem · 44 % + vier Werkzeuge | 12 | Demo · Aktiver Fokus im Core (25:00) |
+| 5 | Warum jetzt · 46,5 % / 81 % | 13 | Fortschritt · Gebaut / Noch zu beweisen |
+| 6 | These · Focus Mode+ verbindet … | 14 | Markt · 2,9 Mio., Vergleich, Free / Pro |
+| 7 | Demo · Mission erstellen | 15 | Finaler Aufruf · QR-Code (WhatsApp-Gruppe) im Core |
+| 8 | Demo · Deine Mission ist bereit | | |
+
+Which beats go into the PDF is declared per scene (`pdfBeats` in `scenes/*.js`); `?mode=pdf`
+renders all of them stacked (a scene with several PDF beats is built once per page).
+
+```bash
+node tools/export-pdf.js        # → review/pdf/focus-mode-pitch-fallback.pdf (15 pages, ≈ 6 MB)
+```
+
+The exporter renders `?mode=pdf` in Chromium at 2× (3840 × 2160 per page), screenshots every
+page and writes a PDF that contains **only one full-bleed image per page** (16:9, 1440 × 810 pt)
+plus a clickable link over the QR code on page 15. It does not use Chrome's „Als PDF speichern":
+that vector path turns CSS glows (`drop-shadow`, blurred `box-shadow`) and the Core canvases into
+separate soft-masked patches, which iOS/macOS Preview, Files, WhatsApp and others draw as visible
+glowing squares and seams. With images there is nothing a viewer can draw differently. (Text in
+the PDF is therefore not selectable; the HTML presentation stays the primary experience.)
+
+Before committing a new PDF, look at every page (`node tools/review.js` writes 1× previews to
+`review/pdf/page-1.jpg … page-15.jpg` and adds them to the contact sheet) and decode the QR on
+page 15 with a phone.
 
 ## 8. Content configuration (single file)
 
@@ -170,8 +194,11 @@ read only from it.
 - Validation: `interviewCount`, `pilotSignups`, `validationQuote`, `validationQuoteAuthor`.
 - Model: `freeDefinition`, `proDefinition`, `priceHypotheses`, `priceHypothesesUnit`.
 - Progress: `progressRoute`, `built.pwa`, `built.android`, `buildFact`, `toProve`.
-- Final CTA: `closingKicker`, `closingLineA`, `closingLineB`. There is deliberately no QR, no pilot
-  size, no pilot duration and no pilot target in the content file or on stage.
+- Final CTA: `closingKicker`, `closingLineA`, `closingLineB`; pilot QR: `pilotQrUrl` (the WhatsApp
+  group invite), `pilotQrAsset` (`assets/pilot-qr.svg`, `''` hides the card), `pilotQrCaption`.
+  After changing the URL run `python3 tools/make-qr.py` (needs `pip install segno`; offline) to
+  regenerate the SVG; `tools/live-test.js` checks that the asset matches the URL. There is
+  deliberately no pilot size, no pilot duration and no pilot target on stage.
 - Camera area: `cameraSafeArea`.
 
 **Placeholders.** A value written as `[TOKEN]` is unresolved and never rendered in any mode. While
@@ -242,7 +269,8 @@ node tools/live-test.js --quick  # same without the long stress block
 node tools/review.js             # screenshots + contact sheet + stage audits → review/
 node tools/review.js --quick     # audits only
 node tools/perf.js               # frame pacing per segment, long tasks, heap → review/performance-report.json
-node tools/export-pdf.js         # PDF fallback → review/pdf/focus-mode-pitch-fallback.pdf
+node tools/export-pdf.js         # PDF (15 raster pages, QR link) → review/pdf/focus-mode-pitch-fallback.pdf
+python3 tools/make-qr.py         # regenerate assets/pilot-qr.svg from pilotQrUrl (pip install segno)
 ```
 
 Requires Node and Playwright with Chromium. Every tool serves this folder on 127.0.0.1 and never
@@ -256,8 +284,9 @@ contacts another host. `review/contact-sheet.jpg` shows every scene state at 192
 | `assets/operator/orbit-standing.png` | The approved standing astronaut. Background keyed out by a flood fill from the image border (only the flat background colour), 2 × 2 area average, 1-bit alpha, palette snap. Not redrawn, not split, no new poses. Original: `assets/operator/source/orbit-standing-source.jpg`; details in `orbit-standing.json`. Rendered with `image-rendering: pixelated` at exact 1/3 or 1/2 size. Animation: whole-sprite translation (2–4 px), up to 1.5° rotation, opacity, shadow and light only. |
 | `assets/operator/mission-operator-*.png`, `.json` | Copied from the PWA (`assets/operator/`), frames from the approved source video. |
 | `assets/fonts/inter/` | Inter variable (latin, latin-ext), copied from the PWA. SIL Open Font License (`LICENSE.txt`). |
+| `assets/pilot-qr.svg` | QR code of the pilot WhatsApp group (`pilotQrUrl`), generated with `tools/make-qr.py` (segno, version 4, error correction M, 4-module quiet zone). Shown at 288 px (7 px per module) inside the scene-7 Core. |
 | `components/icons.js` | Icon geometry extracted from the PWA's vendored Lucide build. ISC (`components/LICENSE-lucide.txt`). |
-| `components/focus-core.js` | Pitch-only port of the PWA Cosmic Core model: seeded noise, lit sphere with the timer readability hollow, atmosphere, the five asymmetric orbits with front/rear depth, dust, inner stars, deep field; plus inflow, seed, growth and contraction parameters; layout caching, buffer release, frame pacing and particle share for the quality tiers. |
+| `components/focus-core.js` | Pitch-only port of the PWA Cosmic Core model: seeded noise, lit sphere with the timer readability hollow, atmosphere, the five asymmetric orbits with front/rear depth, dust, inner stars, deep field; plus inflow, seed, growth and contraction parameters; layout caching, buffer release, frame pacing and particle share for the quality tiers. Static frames (PDF, reduced motion) draw each orbit's front/rear change as a soft depth crossfade (no brightness step or seam at the orbit horizon); the animated stage keeps the cheaper hard split, so frame pacing is unchanged. |
 
 Visual tokens (`styles/tokens.css`) are copied from the PWA: cream `#F6F1E7`, surface `#FCF9F4`,
 graphite `#1D1A17`, violet `#6D28D9`, aubergine `#25162B`, green `#16A34A`, the Mission identity
@@ -274,9 +303,9 @@ themes, the dial gradient and the Focus-screen space gradient.
 ├── components/             dom.js · icons.js · product.js (replicas) · focus-core.js · operator.js
 ├── scenes/                 scene-01-hook.js … scene-07-pilot.js
 ├── styles/                 tokens.css · engine.css (incl. PDF print) · components.css · scenes.css
-├── assets/                 fonts/ · operator/
+├── assets/                 fonts/ · operator/ · pilot-qr.svg
 ├── docs/                   clicker-and-live-presentation.md
-├── tools/                  serve.js · live-test.js · review.js · perf.js
+├── tools/                  serve.js · live-test.js · review.js · perf.js · export-pdf.js · make-qr.py
 └── review/                 screenshots, PDF pages, contact sheet, test and performance reports
 ```
 

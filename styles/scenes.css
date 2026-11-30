@@ -65,12 +65,19 @@
 .hk-route { left: 200px; top: 900px; width: 1520px; height: 4px; }
 .hk-route > * { position: absolute; }
 .hk-seg { top: 0; height: 4px; border-radius: 4px; transition: transform 900ms var(--ease-in-out); }
-.hk-seg-l { left: 0; width: 790px; transform-origin: 0 50%; background: linear-gradient(90deg, rgba(109, 40, 217, .55), rgba(109, 40, 217, .32)); }
-.hk-seg-r { left: 790px; width: 730px; transform-origin: 100% 50%; background: linear-gradient(90deg, rgba(109, 40, 217, .32), rgba(109, 40, 217, .18)); }
-.hk-chip { top: 0; width: 7px; height: 4px; border-radius: 2px; background: rgba(109, 40, 217, .42); opacity: 1; transition: transform 1300ms var(--ease-in), opacity 1300ms ease; }
-.hk-chip.c1 { left: 712px; }
-.hk-chip.c2 { left: 770px; }
-.hk-chip.c3 { left: 846px; }
+/* The intact route reads as one continuous line: the two halves meet with square ends, and the
+   three chips that break off later fill exact cut-outs in it, in the line's own colour at that
+   point (no darker overlap). On the break the cut-outs close and the chips fall away. */
+.hk-seg-l { left: 0; width: 790px; transform-origin: 0 50%; border-radius: 4px 0 0 4px; background: linear-gradient(90deg, rgba(109, 40, 217, .55), rgba(109, 40, 217, .32));
+  -webkit-mask-image: linear-gradient(90deg, #000 712px, transparent 712px 719px, #000 719px 770px, transparent 770px 777px, #000 777px);
+          mask-image: linear-gradient(90deg, #000 712px, transparent 712px 719px, #000 719px 770px, transparent 770px 777px, #000 777px); }
+.hk-seg-r { left: 790px; width: 730px; transform-origin: 100% 50%; border-radius: 0 4px 4px 0; background: linear-gradient(90deg, rgba(109, 40, 217, .32), rgba(109, 40, 217, .18));
+  -webkit-mask-image: linear-gradient(90deg, #000 56px, transparent 56px 63px, #000 63px);
+          mask-image: linear-gradient(90deg, #000 56px, transparent 56px 63px, #000 63px); }
+.hk-chip { top: 0; width: 7px; height: 4px; opacity: 1; transition: transform 1300ms var(--ease-in), opacity 1300ms ease; }
+.hk-chip.c1 { left: 712px; background: rgba(109, 40, 217, .342); }
+.hk-chip.c2 { left: 770px; background: rgba(109, 40, 217, .325); }
+.hk-chip.c3 { left: 846px; background: rgba(109, 40, 217, .309); }
 .hk-end { top: -64px; font-size: 27px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; color: var(--ink); opacity: 0; transform: translateY(8px); transition: opacity 700ms ease 900ms, transform 900ms var(--ease-standard) 900ms; }
 .hk-end-l { left: 0; }
 .hk-end-r { right: 0; color: var(--ink-2); }
@@ -110,7 +117,8 @@
 .s-hook.n-out .hk-notif { opacity: 0; transform: translateX(-760px); transition: transform 1400ms var(--ease-in), opacity 900ms ease 400ms; }
 .s-hook.r-break .hk-seg-l { transform: scaleX(.886); }
 .s-hook.r-break .hk-seg-r { transform: scaleX(.877); }
-.s-hook.r-break .hk-chip { opacity: 0; }
+.s-hook.r-break .hk-seg { border-radius: 4px; -webkit-mask-image: none; mask-image: none; }
+.s-hook.r-break .hk-chip { opacity: 0; border-radius: 2px; }
 .s-hook.r-break .hk-chip.c1 { opacity: 0; transform: translate(-14px, 70px) rotate(-60deg); }
 .s-hook.r-break .hk-chip.c2 { transform: translate(6px, 110px) rotate(40deg); }
 .s-hook.r-break .hk-chip.c3 { transform: translate(20px, 80px) rotate(90deg); }
@@ -147,14 +155,17 @@
 .mk-head, .mk-body { position: absolute; left: 50%; display: block; background: var(--ink); opacity: .82; }
 .mk-head { top: 0; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%; }
 .mk-body { bottom: 0; width: 46px; height: 32px; margin-left: -23px; border-radius: 23px 23px 9px 9px; }
-.mk-fill { position: absolute; inset: 0; clip-path: inset(0 100% 0 0); transition: clip-path 420ms var(--ease-out); transition-delay: calc(1100ms + var(--i) * 170ms); }
+/* The fill reveal clips with a margin around the marker, so the violet glow is never cut into a
+   visible rectangle; only the partial marker keeps its hard edge at the fill line (--clip-r). */
+.mk-fill { position: absolute; inset: 0; clip-path: inset(-24px calc(100% + 24px) -24px -24px); transition: clip-path 420ms var(--ease-out); transition-delay: calc(1100ms + var(--i) * 170ms); }
 .mk-fill .mk-head, .mk-fill .mk-body { background: var(--violet); opacity: 1; box-shadow: 0 0 18px rgba(124, 58, 237, .35); }
+.mk.is-part .mk-fill .mk-head, .mk.is-part .mk-fill .mk-body { box-shadow: none; } /* a cut glow would show its edge */
 .pb-share { margin-top: 18px; font-size: 26px; }
 .pb-source { margin-top: 46px; }
 .s-problem.w-go .pb-phone { transform: scale(1.06); }
 .s-problem.w-go .pb-phone i { transform: scale(1); }
 .s-problem.w-go .pb-wave { opacity: 0; transform: translateX(380px); }
-.s-problem.w-go .mk-fill { clip-path: inset(0 calc((1 - var(--fill)) * 100%) 0 0); }
+.s-problem.w-go .mk-fill { clip-path: inset(-24px var(--clip-r) -24px -24px); }
 .is-instant .pb-wave { opacity: 0 !important; }
 
 .s-problem .frag { opacity: 0; transform: translate(var(--fx, 0), var(--fy, 0)) scale(.9); transition: opacity 800ms ease, transform 1500ms var(--ease-out); animation: fragFloat 7s ease-in-out infinite; }
@@ -344,8 +355,8 @@
 .dm-mission .dm-prog-b { display: none; }
 .dm-route { left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
 .dr-base { fill: none; stroke: rgba(109, 40, 217, .12); stroke-width: 14; stroke-linecap: round; }
-.dr-line { fill: none; stroke: var(--violet-400); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 1500ms var(--ease-in-out); filter: drop-shadow(0 4px 10px rgba(109, 40, 217, .3)); }
-.dr-feedback { fill: none; stroke: var(--green); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 1000ms var(--ease-in-out); }
+.dr-line { fill: none; stroke: var(--violet-400); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 100 110; stroke-dashoffset: 101; transition: stroke-dashoffset 1500ms var(--ease-in-out); filter: drop-shadow(0 4px 10px rgba(109, 40, 217, .3)); }
+.dr-feedback { fill: none; stroke: var(--green); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 100 110; stroke-dashoffset: 101; transition: stroke-dashoffset 1000ms var(--ease-in-out); }
 .dr-fb-head { fill: none; stroke: var(--green); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity 300ms ease 900ms; }
 .dm-node { width: 0; height: 0; opacity: 0; transform: scale(.7); transition: opacity 500ms ease, transform 700ms var(--ease-out); }
 .dm-node.n1 { transition-delay: 120ms; }
@@ -511,7 +522,7 @@
 .pg-title { margin-top: 14px; font-size: 72px; }
 .s-progress.beat-0 .pg-head { opacity: 1; transform: none; }
 .pg-route { left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; pointer-events: none; }
-.pg-done { fill: none; stroke: var(--violet); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 1800ms var(--ease-in-out) 300ms; filter: drop-shadow(0 4px 10px rgba(109, 40, 217, .25)); }
+.pg-done { fill: none; stroke: var(--violet); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 100 110; stroke-dashoffset: 101; transition: stroke-dashoffset 1800ms var(--ease-in-out) 300ms; filter: drop-shadow(0 4px 10px rgba(109, 40, 217, .25)); }
 .pg-next { fill: none; stroke: var(--violet-300); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 10 14; opacity: 0; transition: opacity 700ms ease 1900ms; }
 .s-progress.beat-0 .pg-done { stroke-dashoffset: 0; }
 .s-progress.beat-0 .pg-next { opacity: 1; }
@@ -630,6 +641,20 @@
 .pl-astro-wrap { left: 1080px; top: 804px; width: 106px; height: 146px; opacity: 0; transform: translate(-20px, 34px); transition: opacity 1000ms ease 1500ms, transform 1600ms var(--ease-out) 1500ms; }
 .pl-astro { left: 0; top: 0; animation: astroFloat 6s ease-in-out infinite; filter: drop-shadow(0 0 16px rgba(167, 139, 250, .35)); }
 .s-pilot.beat-0 .pl-astro-wrap { opacity: 1; transform: none; }
+
+/* Pilot QR inside the Core: centred on the sphere (1400, 572; R 236). The card (296 x 344) stays
+   inside the sphere's disc; it fades in once the Core has formed. The QR carries its own 4-module
+   quiet zone in the card colour, so the card needs almost no padding (7 stage px per module). */
+.pl-qr {
+  left: 1252px; top: 400px; width: 296px; padding: 4px 4px 0; border-radius: 30px;
+  background: #FCF9F4; color: var(--ink);
+  box-shadow: 0 0 0 8px rgba(196, 181, 253, .14), 0 24px 60px rgba(5, 2, 12, .55);
+  opacity: 0; transform: scale(.92); transition: opacity 900ms ease 1900ms, transform 1100ms var(--ease-out) 1900ms;
+}
+.pl-qr img { display: block; width: 288px; height: 288px; border-radius: 26px; }
+.pl-qr-cap { display: flex; align-items: center; justify-content: center; gap: 10px; height: 52px; margin-top: -10px; font-size: 22px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; color: var(--ink); }
+.pl-qr-cap .ic { width: 24px; height: 24px; color: var(--violet); stroke-width: 2.6; flex: none; }
+.s-pilot.beat-0 .pl-qr { opacity: 1; transform: none; }
 
 /* One press: kicker, then the two statement lines, while the Core forms on the right. */
 .pl-close { left: 128px; top: 292px; width: 920px; }

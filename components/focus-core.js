@@ -31,6 +31,10 @@
   const DOT_SPREAD = 2.9;
   const ARC_STEP = TAU / 120;
   const ARC_POINTS = 140;
+  const DEPTH_FADE = 0.42; // radians on each side of the orbit horizon for the front/rear crossfade
+  const DEPTH_PAD = DEPTH_FADE + 0.12; // how far a crossfaded piece runs past the horizon
+  const REAR_DIM = 0.62; // strength of an orbit's rear half relative to its front half
+  const CREST = [255, 250, 255];
   const SEED = 0x17c09e;
   const ACCENT = [109, 40, 217]; // aubergine Mission tone
 
@@ -354,7 +358,7 @@
     const dots = bakeDots();
     const glow = bakeGlow([150, 110, 255]);
     const cloud = bakeCloud(noise);
-    const orbits = ORBITS.map(function (def) { return { def: def, dust: def.dust ? seedOrbit(def, rnd, density) : [] }; });
+    const orbits = ORBITS.map(function (def) { return { def: def, dust: def.dust ? seedOrbit(def, rnd, density) : [], depth: null, fills: {} }; });
     const inflow = seedInflow(rnd, options.inflowCount || 180);
     const inner = seedInner(rnd);
     const heroes = HERO_STARS.map(function (h) { return { x: h[0], y: h[1], r: h[2], tw: rnd() * TAU, tws: 0.45 + rnd() * 0.85 }; });
@@ -410,6 +414,7 @@
         const def = o.def, roll = def.roll * Math.PI / 180;
         o.a = def.radius * L.R; o.sinI = def.incline; o.cosI = Math.sqrt(1 - def.incline * def.incline);
         o.cosR = Math.cos(roll); o.sinR = Math.sin(roll);
+        o.depth = null; o.fills = {}; // depth-crossfade gradients follow the geometry
       });
       return true;
     }
@@ -493,31 +498,94 @@
       ctx.closePath(); ctx.fill();
     }
 
+    /* Depth crossfade (static frames) instead of the hard front/rear cut. A linear gradient
+       across the orbit plane's horizon (the line through the two points at depth 0) fades the
+       rear style out and the front style in over DEPTH_FADE radians on each side of those points.
+       They lie outside the sphere for every orbit, so depth stays correct, and no ribbon ever
+       ends at the horizon: no brightness step, no anti-aliasing seam in the PDF. */
+    function depthGeometry(o) {
+      project(o, 0, 1, 0); const ax = P.x, ay = P.y;
+      project(o, Math.PI, 1, 0); const bx = P.x, by = P.y;
+      const mx = (ax + bx) / 2, my = (ay + by) / 2, len = Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay)) || 1;
+      let nx = -(by - ay) / len, ny = (bx - ax) / len;
+      project(o, Math.PI / 2, 1, 0);
+      let h = (P.x - mx) * nx + (P.y - my) * ny;
+      if (h < 0) { nx = -nx; ny = -ny; h = -h; }
+      h = Math.max(h, 1);
+      project(o, DEPTH_FADE, 1, 0); const s0 = ((P.x - mx) * nx + (P.y - my) * ny) / h;
+      project(o, Math.PI - DEPTH_FADE, 1, 0); const s1 = ((P.x - mx) * nx + (P.y - my) * ny) / h;
+      const k = Math.min(0.95, Math.max(0.05, (s0 + s1) / 2));
+      return { x0: mx, y0: my, x1: mx + nx * h, y1: my + ny * h, k: k };
+    }
+    const solids = new Map();
+    function solid(c) { let v = solids.get(c); if (!v) { v = rgba(c, 1); solids.set(c, v); } return v; }
+    function depthFill(o, c, front) {
+      const key = (front ? 'f' : 'r') + c[0] + ',' + c[1] + ',' + c[2];
+      let g = o.fills[key];
+      if (g) return g;
+      const geo = o.depth || (o.depth = depthGeometry(o));
+      g = ctx.createLinearGradient(geo.x0, geo.y0, geo.x1, geo.y1);
+      g.addColorStop(0, rgba(c, front ? 0 : 1));
+      g.addColorStop(geo.k, rgba(c, front ? 1 : 0));
+      g.addColorStop(1, rgba(c, front ? 1 : 0));
+      o.fills[key] = g;
+      return g;
+    }
+
+    /* Calls fn(lo, hi) for every piece of [a0, a1] that lies in this pass's half turns (front:
+       [0, π] + 2πk, rear: [π, 2π] + 2πk), each half widened by pad on both sides. */
+    function forPieces(a0, a1, front, pad, fn) {
+      const base = front ? 0 : Math.PI;
+      const k0 = Math.floor((a0 - base - Math.PI - pad) / TAU), k1 = Math.ceil((a1 - base + pad) / TAU);
+      for (let k = k0; k <= k1; k++) {
+        const lo = Math.max(a0, base + k * TAU - pad), hi = Math.min(a1, base + k * TAU + Math.PI + pad);
+        if (hi - lo > 0.0005) fn(lo, hi);
+      }
+    }
+
+    /* Centre line, half widths and normals of the piece [lo, hi] of the arc [a0, a1]. */
+    function trace(o, a0, a1, lo, hi, width, taper) {
+      const n = Math.max(2, Math.min(ARC_POINTS, Math.ceil((hi - lo) / ARC_STEP)));
+      for (let j = 0; j <= n; j++) {
+        const theta = lo + (hi - lo) * j / n;
+        project(o, theta, 1, 0);
+        let w = width * P.s * 0.5;
+        if (taper > 0) { const e = Math.min(theta - a0, a1 - theta) / taper; w *= e >= 1 ? 1 : (e <= 0 ? 0 : e * e * (3 - 2 * e)); }
+        RX[j] = P.x; RY[j] = P.y; RW[j] = w;
+      }
+      for (let j = 0; j <= n; j++) {
+        const a = j > 0 ? j - 1 : 0, b = j < n ? j + 1 : n;
+        const tx = RX[b] - RX[a], ty = RY[b] - RY[a], len = Math.sqrt(tx * tx + ty * ty) || 1;
+        NX[j] = -ty / len; NY[j] = tx / len;
+      }
+      return n;
+    }
+
+    /* Static frames (PDF export, reduced motion) are drawn once, so they can afford the depth
+       crossfade; the animated stage keeps the fast hard split (solid fills, as in the PWA). */
+    function smoothDepth() { return Boolean(Pitch.modes && Pitch.modes.reducedMotion); }
+
     function arc(o, a0, a1, front, width, taper, halo, core, alpha, glowLevel) {
       if (a1 - a0 < 0.0005 || alpha < 0.004) return;
-      let from = a0;
-      while (from < a1 - 0.000001) {
-        const half = Math.floor(from / Math.PI + 1e-9), to = Math.min(a1, (half + 1) * Math.PI);
-        if ((((half % 2) + 2) % 2 === 0) === front) {
-          const n = Math.max(2, Math.min(ARC_POINTS, Math.ceil((to - from) / ARC_STEP)));
-          for (let j = 0; j <= n; j++) {
-            const theta = from + (to - from) * j / n;
-            project(o, theta, 1, 0);
-            let w = width * P.s * 0.5;
-            if (taper > 0) { const e = Math.min(theta - a0, a1 - theta) / taper; w *= e >= 1 ? 1 : (e <= 0 ? 0 : e * e * (3 - 2 * e)); }
-            RX[j] = P.x; RY[j] = P.y; RW[j] = w;
-          }
-          for (let j = 0; j <= n; j++) {
-            const a = j > 0 ? j - 1 : 0, b = j < n ? j + 1 : n;
-            const tx = RX[b] - RX[a], ty = RY[b] - RY[a], len = Math.sqrt(tx * tx + ty * ty) || 1;
-            NX[j] = -ty / len; NY[j] = tx / len;
-          }
-          if (glowLevel >= 2) ribbon(n, 7, halo, alpha * 0.085);
-          if (glowLevel >= 1) ribbon(n, 3, halo, alpha * 0.27);
-          ribbon(n, 1, core, alpha);
-        }
-        from = to;
+      if (!smoothDepth()) {
+        const hs = solid(halo), cs = solid(core);
+        forPieces(a0, a1, front, 0, function (lo, hi) {
+          const n = trace(o, a0, a1, lo, hi, width, taper);
+          if (glowLevel >= 2) ribbon(n, 7, hs, alpha * 0.085);
+          if (glowLevel >= 1) ribbon(n, 3, hs, alpha * 0.27);
+          ribbon(n, 1, cs, alpha);
+        });
+        return;
       }
+      // Depth crossfade: each piece runs DEPTH_PAD past the horizon, where its gradient is already
+      // fully transparent, so no piece end is ever visible.
+      const haloFill = depthFill(o, halo, front), coreFill = depthFill(o, core, front);
+      forPieces(a0, a1, front, DEPTH_PAD, function (lo, hi) {
+        const n = trace(o, a0, a1, lo, hi, width, taper);
+        if (glowLevel >= 2) ribbon(n, 7, haloFill, alpha * 0.085);
+        if (glowLevel >= 1) ribbon(n, 3, haloFill, alpha * 0.27);
+        ribbon(n, 1, coreFill, alpha);
+      });
     }
 
     function drawPaths(t, front) {
@@ -525,12 +593,14 @@
         const o = orbits[n], def = o.def, line = def.line;
         if (!line) continue;
         const prog = smooth(def.form.at, def.form.at + def.form.span, fx.orbit);
-        const alpha = line.alpha * smooth(0, 0.25, prog) * (front ? 1 : 0.62);
+        const alpha = line.alpha * smooth(0, 0.25, prog) * (front ? 1 : REAR_DIM);
         if (prog <= 0 || alpha < 0.004) continue;
-        const halo = rgba(line.halo, 1), core = rgba(front ? line.core : line.halo, 1);
+        const halo = line.halo, core = front ? line.core : line.halo;
         const turn = def.dir * TAU * t / def.period;
         const width = line.width * L.unit;
+        // A crossfaded full ring starts and ends at the rear midpoint, which the sphere covers.
         let a0 = 0, a1 = TAU, taper = 0;
+        if (smoothDepth()) { a0 = Math.PI * 1.5; a1 = Math.PI * 3.5; }
         if (def.arc) {
           const half = def.arc.span * 0.5 * prog, centre = def.arc.phase + turn;
           a0 = centre - half; a1 = centre + half; taper = Math.min(def.arc.taper, half * 0.95);
@@ -540,15 +610,12 @@
           else if (def.dir > 0) { a0 = def.form.start || 0; a1 = a0 + prog * TAU; }
           else { a1 = def.form.start || 0; a0 = a1 - prog * TAU; }
         }
-        // Normalise so the front/rear split (by half turns) stays correct for negative angles.
-        const shift = Math.ceil(-Math.min(a0, 0) / TAU) * TAU;
-        arc(o, a0 + shift, a1 + shift, front, width, taper, halo, core, alpha, line.glow);
+        arc(o, a0, a1, front, width, taper, halo, core, alpha, line.glow);
         if (def.crests && prog >= 1) {
           for (let c = 0; c < def.crests.length; c++) {
             const cr = def.crests[c];
-            let centre = cr.phase + turn;
-            centre = ((centre % TAU) + TAU) % TAU + TAU;
-            arc(o, centre - cr.span / 2, centre + cr.span / 2, front, width * cr.width, cr.span * 0.46, halo, rgba([255, 250, 255], 1), alpha * cr.gain * 0.9, 1);
+            const centre = cr.phase + turn;
+            arc(o, centre - cr.span / 2, centre + cr.span / 2, front, width * cr.width, cr.span * 0.46, halo, CREST, alpha * cr.gain * 0.9, 1);
           }
         }
       }

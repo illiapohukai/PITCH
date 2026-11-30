@@ -18,7 +18,7 @@ last beat (forward) or its first beat (back). From the standby to the final line
 | 4 Produkt-Demo | 8 | create · generate · route · next · protect · launch · active · result |
 | 5 Fortschritt | 3 | route · built · prove |
 | 6 Markt · Modell | 3 | segment · compare · model |
-| 7 Finaler Aufruf | **1** | Core, „Nicht die nächsten Features. / Die ersten echten Nutzer.", astronaut (≈ 3 s, automatic) |
+| 7 Finaler Aufruf | **1** | Core, „Nicht die nächsten Features. / Die ersten echten Nutzer.", astronaut, QR code of the pilot WhatsApp group inside the Core (≈ 3 s, automatic) |
 
 One accidental extra press is undone by one back press; the beat comes back in its exact settled
 state (nothing has to be restarted).
@@ -91,7 +91,7 @@ Known clicker effects:
 | Recording | `?mode=recording` (same clean stage) |
 | Rehearsal | `?mode=rehearsal` |
 | Clicker diagnostic | `?mode=rehearsal&clickerTest=1` |
-| PDF fallback | `?mode=pdf` |
+| PDF preview (15 pages) | `?mode=pdf` · file: `node tools/export-pdf.js` |
 
 After every press the position (scene, beat, mode, started, rehearsal clock, time) is written to
 the tab's `sessionStorage` — nothing else, never sent anywhere, gone when the tab closes.
@@ -151,12 +151,13 @@ the tab's `sessionStorage` — nothing else, never sent anywhere, gone when the 
 
 ## 9. PDF fallback
 
-Open `?mode=pdf` (local server) in Chrome → ⌘P → Ziel „Als PDF speichern" → Ränder „Keine" →
-„Hintergrundgrafiken" aktivieren → Speichern. Seven 16:9 pages (1920 × 1080 CSS px each, set by the
-stylesheet): Hook, Problem, These, Demo (active Focus in the Cosmic Core), Fortschritt, Markt,
-Finaler Aufruf. Sources remain readable; dark pages print with their backgrounds. Without the
-print dialog: `node tools/export-pdf.js` → `review/pdf/focus-mode-pitch-fallback.pdf` (a copy from
-this version is in the repository). The HTML presentation stays the primary experience.
+`node tools/export-pdf.js` → `review/pdf/focus-mode-pitch-fallback.pdf` (a copy from this version
+is in the repository): 15 pages of 16:9, one settled screen each (Hook ×3, Problem, Warum jetzt,
+These, Demo ×6, Fortschritt, Markt, Finaler Aufruf with the QR code, clickable in the PDF). Every
+page is a 2× image of the stage, so no viewer can turn glows or shadows into squares. Avoid
+Chrome's own „Als PDF speichern" of `?mode=pdf` for the file you share: that vector export shows
+glow patches and seams in Preview, Files or WhatsApp. The HTML presentation stays the primary
+experience.
 
 ## 10. What was tested, and what was not
 

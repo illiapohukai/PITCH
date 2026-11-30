@@ -92,6 +92,7 @@
 
   Pitch.registerScene({
     id: 'hook', number: 1, title: 'Hook', beats: ['plan', 'drift', 'reveal'],
+    pdfBeats: [0, 1, 2], // PDF: the plan, the drift and the reveal
     assets: ['./assets/operator/orbit-standing.png'],
     steps: STEPS,
     tone: function () { return 'light'; },

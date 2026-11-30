@@ -144,6 +144,7 @@
 
   Pitch.registerScene({
     id: 'thesis', number: 3, title: 'Warum jetzt · These', beats: ['stat', 'thesis'],
+    pdfBeats: [0, 1], // PDF: the AI statistic, then the thesis with the orbit
     blendIn: true, // the four fragments sit exactly where scene 2 left them
     cores: function (ctx) { return [ctx.core]; },
     tone: function () { return 'light'; },

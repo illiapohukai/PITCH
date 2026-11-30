@@ -22,7 +22,7 @@
  *   8. stress + memory     100 forward/back operations, 20 full runs, 20 launch/result cycles,
  *                          pause/fullscreen loops; DOM nodes, listeners, animations, timeline
  *                          jobs, rAF chains, canvas backing and heap before/after;
- *   9. content audit       no QR, no pilot percentages, no 20-user or 14-day limit anywhere;
+ *   9. content audit       pilot QR inside the Core, no pilot percentages, no 20-user or 14-day limit;
  *  10. network            every request local; no review image loaded at runtime.
  */
 'use strict';
@@ -508,11 +508,20 @@ async function metrics(page, cdp) {
       await wait(2500);
       const all = await page.evaluate(() => document.getElementById('stage').textContent.replace(/\s+/g, ' '));
       const s7 = await page.evaluate(() => document.getElementById('scene-pilot').textContent.replace(/\s+/g, ' ').trim());
-      const banned = [/QR/i, /Pilot-Link/, /Testnutzer/, /14 Tage/, /\b20 (Android|Nutzer)/, /60 %|40 %|30 %/, /5–8/, /Interviews/, /Interne Pilotziele/];
-      check('scene 7 shows only the kicker and the closing statement', s7 === 'Nächster Schritt · Android-PilotNicht die nächsten Features.Die ersten echten Nutzer.', s7);
-      check('no QR, pilot percentage, interview target, 20-user or 14-day limit anywhere on stage', !banned.some(r => r.test(all)), banned.filter(r => r.test(all)).map(String));
-      const imgs = await page.evaluate(() => Array.from(document.images).map(i => i.getAttribute('src')));
-      check('no QR image in the document', !imgs.some(s => /qr/i.test(s)), imgs);
+      const banned = [/Pilot-Link/, /Testnutzer/, /14 Tage/, /\b20 (Android|Nutzer)/, /60 %|40 %|30 %/, /5–8/, /Interviews/, /Interne Pilotziele/];
+      check('scene 7 shows only the kicker, the closing statement and the QR caption', s7 === 'Nächster Schritt · Android-PilotNicht die nächsten Features.Die ersten echten Nutzer.WhatsApp-Gruppe', s7);
+      check('no pilot percentage, interview target, 20-user or 14-day limit anywhere on stage', !banned.some(r => r.test(all)), banned.filter(r => r.test(all)).map(String));
+      const qr = await page.evaluate(() => {
+        const C = window.PITCH_CONTENT, card = document.querySelector('#scene-pilot .pl-qr'), img = card && card.querySelector('img');
+        if (!card || !img) return null;
+        const st = document.getElementById('stage').getBoundingClientRect(), k = st.width / 1920, r = card.getBoundingClientRect();
+        const corners = [[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom]].map(p => Math.hypot((p[0] - st.left) / k - 1400, (p[1] - st.top) / k - 572));
+        return { src: img.getAttribute('src'), asset: C.pilotQrAsset, url: C.pilotQrUrl, loaded: img.complete && img.naturalWidth > 0, opacity: +getComputedStyle(card).opacity, maxCorner: Math.max.apply(null, corners), link: Boolean(card.closest('a')) };
+      });
+      check('scene 7 shows the pilot QR from the content file, loaded and fully visible', qr && qr.src === qr.asset && qr.loaded && qr.opacity === 1, qr);
+      check('the QR card lies inside the Core sphere (R 236) and is not a link on stage', qr && qr.maxCorner < 236 && !qr.link, qr && [qr.maxCorner, qr.link]);
+      const svg = fs.readFileSync(path.join(ROOT, 'assets', 'pilot-qr.svg'), 'utf8');
+      check('the QR asset is the generated code for pilotQrUrl (tools/make-qr.py)', qr && svg.indexOf(qr.url) >= 0 && /<path fill="#1D1A17" d="M/.test(svg), qr && qr.url);
       check('final statement unchanged', /Nicht die nächsten Features\.Die ersten echten Nutzer\./.test(s7.replace(/ /g, ' ')));
       const ev = await page.evaluate(() => [document.getElementById('scene-problem').textContent, document.getElementById('scene-thesis').textContent, document.getElementById('scene-market').textContent].join(' '));
       check('approved evidence still on stage (44 %, JIM, 46,5 %, 81 %, CHE, 2,9 Mio., Destatis)', ['44', 'JIM-Studie 2025', '46,5', '81 %', 'CHE DatenCHECK 9/2026', '2,9', 'Mio.', 'Destatis'].every(s => ev.indexOf(s) >= 0), ['44', 'JIM-Studie 2025', '46,5', '81 %', 'CHE DatenCHECK 9/2026', '2,9', 'Mio.', 'Destatis'].filter(s => ev.indexOf(s) < 0));
@@ -650,12 +659,16 @@ async function metrics(page, cdp) {
       await p5.waitForFunction(() => document.documentElement.classList.contains('pdf-ready'));
       await wait(600);
       const st = await p5.evaluate(() => ({
-        scenes: Array.from(document.querySelectorAll('.scene')).map(s => ({ id: s.id, h: s.getBoundingClientRect().height, beat: s.dataset.beat })),
+        scenes: Array.from(document.querySelectorAll('.scene')).map(s => ({ id: s.id, h: s.getBoundingClientRect().height, beat: s.dataset.beat, page: s.dataset.pdfPage, pdfBeat: s.dataset.pdfBeat })),
+        qr: (function () { const q = document.querySelector('.scene[data-pdf-page="15"] .pl-qr'); return q ? q.getAttribute('data-href') : null; })(),
         overlays: document.querySelectorAll('#overlay-root *').length,
         jobs: Pitch.timeline.stats().jobs,
         s7: document.getElementById('scene-pilot').textContent.replace(/\s+/g, ' ').trim()
       }));
-      check('pdf: seven scenes rendered, no overlays, no running jobs', st.scenes.length === 7 && st.overlays === 0 && st.jobs === 0, st);
+      const plan = ['hook:plan', 'hook:drift', 'hook:reveal', 'problem:stat', 'thesis:stat', 'thesis:thesis', 'demo:create', 'demo:generate', 'demo:route', 'demo:next', 'demo:protect', 'demo:active', 'progress:prove', 'market:model', 'pilot:close'];
+      const got = st.scenes.map(s => s.id.replace(/^scene-/, '').replace(/-b\d+$/, '') + ':' + s.pdfBeat);
+      check('pdf: the 15 planned pages in order, numbered, no overlays, no running jobs', JSON.stringify(got) === JSON.stringify(plan) && st.scenes.every((s, i) => s.page === String(i + 1) && Math.abs(s.h - st.scenes[0].h) < 0.5) && st.overlays === 0 && st.jobs === 0, { got, overlays: st.overlays, jobs: st.jobs });
+      check('pdf: the last page carries the QR with its link target', st.qr === 'https://chat.whatsapp.com/HBv28D91Nbq2Sr1cpPxAlZ', st.qr);
       const tmp = path.join(require('os').tmpdir(), 'pitch-pdf-check-' + PORT + '.pdf');
       await p5.pdf({ path: tmp, preferCSSPageSize: true, printBackground: true });
       const pdf = fs.readFileSync(tmp, 'latin1');
@@ -663,7 +676,7 @@ async function metrics(page, cdp) {
       const box = /\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)\s*\]/.exec(pdf);
       fs.unlinkSync(tmp);
       report.sections.pdf = { pages, mediaBox: box ? [Number(box[1]), Number(box[2])] : null };
-      check('pdf: exactly 7 pages of 16:9', pages === 7 && box && Math.abs(Number(box[1]) / Number(box[2]) - 16 / 9) < 0.01, report.sections.pdf);
+      check('pdf: print layout gives exactly 15 pages of 16:9', pages === 15 && box && Math.abs(Number(box[1]) / Number(box[2]) - 16 / 9) < 0.01, report.sections.pdf);
       check('pdf: no errors', p5.__errors.length === 0, p5.__errors.slice(0, 3));
       await c5.close();
     }
